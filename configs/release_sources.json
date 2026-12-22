@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "github_repo": "",
-  "download_url": "",
+"github_repo": "Brilha/OrtogFungi",
+"download_url": "https://github.com/Brilha/OrtogFungi/releases/download/v1.0.0/dicionario_ortologia_bancos_v1.0.0.zip",
   "zip_filename": "dicionario_ortologia_bancos_v1.0.0.zip",
   "zip_sha256": "49bde512f266d0f8acfb163ce944cd898d8ba99a43934f534737af9facea5d34",
   "databases": {
