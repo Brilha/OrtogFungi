@@ -1,0 +1,118 @@
+{
+  "package_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "build_timestamp_utc": "2026-12-21T23:04:09.762815+00:00",
+  "species_id": "Sb5110",
+  "output_db": "sb5110_dicionario_v1.0.sqlite",
+  "output_db_bytes": 45207552,
+  "output_db_sha256": "c1e0839203b2cc0a67b109e3bd005caab2bcfb05e02e6cab96725b3ab20b86f3",
+  "counts": {
+    "proteins": 9091,
+    "reviewed_swissprot": 0,
+    "unreviewed_trembl": 9091,
+    "uncharacterized": 1771,
+    "with_transmembrane_helices": 1459,
+    "aliases_indexed": 9190,
+    "eggnog_annotated": 0,
+    "frozen_interpro_hits": 0
+  },
+  "eggnog_audit": {},
+  "orthology_summary": {
+    "Sschenckii": {
+      "1:1": 8039,
+      "sem hit": 467,
+      "família": 402,
+      "1:1 parcial": 173,
+      "ambíguo": 10
+    },
+    "Ncrassa": {
+      "1:1": 5236,
+      "sem hit": 1590,
+      "família": 1297,
+      "1:1 parcial": 614,
+      "ambíguo": 354
+    },
+    "Pb18": {
+      "1:1": 4275,
+      "sem hit": 2379,
+      "família": 1558,
+      "1:1 parcial": 817,
+      "ambíguo": 62
+    },
+    "Hcapsulatum": {
+      "1:1": 4307,
+      "sem hit": 2288,
+      "família": 1584,
+      "1:1 parcial": 809,
+      "ambíguo": 103
+    },
+    "Afumigatus": {
+      "1:1": 4730,
+      "sem hit": 2034,
+      "família": 1331,
+      "1:1 parcial": 736,
+      "ambíguo": 260
+    },
+    "Anidulans": {
+      "1:1": 4641,
+      "sem hit": 2118,
+      "família": 1343,
+      "1:1 parcial": 753,
+      "ambíguo": 236
+    },
+    "Calbicans": {
+      "sem hit": 4244,
+      "1:1": 2438,
+      "família": 1450,
+      "1:1 parcial": 730,
+      "ambíguo": 229
+    },
+    "Scerevisiae": {
+      "sem hit": 4608,
+      "1:1": 2051,
+      "família": 1391,
+      "1:1 parcial": 664,
+      "ambíguo": 377
+    },
+    "Cneoformans": {
+      "sem hit": 3931,
+      "1:1": 2509,
+      "família": 1554,
+      "1:1 parcial": 764,
+      "ambíguo": 333
+    }
+  },
+  "input_sha256": {
+    "config_yaml": "5fa001488bd8e1d375ee79a549dcfc2e22683366c558d8e1344255a626c90de7",
+    "fasta_Sb5110": "a2a95542fe9001a109ad89b3d0d99bfc7a945e929bfc6a3a85747ba05839bfd5",
+    "uniprot_topology_tsv": "1b6701e7664974728d7d8e63f3a6f8b79386486dfd15489eb9040b13455f74bc",
+    "uniprot_go_tsv": "07d71528537cbb73d2bfdc7082b8dbf18b9ffb14e3b80be39b853d338207a28d",
+    "ref_fasta_Sschenckii": "a65025f5c70dd461a9bcfee95cf785a6c70810a5fcdfc8a1f03ac75b8d38293e",
+    "search_fw_Sschenckii": "df597317e7b816b458e77d82f6ae3c088ba835c2ef408e886d60bde5a9d8d051",
+    "search_rv_Sschenckii": "15ac8cbc02b40d75fb6bfbb2b7a56b6d1a60ad0c261477db0f354a7a7b84809b",
+    "ref_fasta_Ncrassa": "0f4120b9f8752903b40db5f0e2e343d0db36f4d224129874170f6a2ca6864442",
+    "search_fw_Ncrassa": "1aa2676a1612a724a320e4df40404307b693117ed6ad171f6abd3502db895e95",
+    "search_rv_Ncrassa": "cadb0ad30abb3faba7f304ed08fcecd6c7cbfbf55411c9c7ed58047ac173911c",
+    "ref_fasta_Pb18": "453be41ff2532bac73e9898f3af93f4934e1af6341dc1bc29c1081d0b53cae50",
+    "search_fw_Pb18": "d33a106dae3ece1c69bc66aae613fe08333661b84559eeae6a35fc6ab504cc1a",
+    "search_rv_Pb18": "c10b0ccaca27f70d515febfdeb099e29922e283de259033e1371c69309511569",
+    "ref_fasta_Hcapsulatum": "b8c246ef9f90e7dc743a28eaf34d0c9955f728e78a1949db0844a1a38359e952",
+    "search_fw_Hcapsulatum": "1463ea44b4a36866b4e2150b84c356d363ea389fa1f30dd3eca2e6695059ba13",
+    "search_rv_Hcapsulatum": "736f013c86864a5796fea2a9c5d3629c7f0f78b5be6a47d18b75fb8413cb51ab",
+    "ref_fasta_Afumigatus": "c8ebee38c1d93d81ca76f3844a3fe8eb50c6aeeb3d564205930438666873e2ef",
+    "search_fw_Afumigatus": "9c2cb80921681caa4c86e0d0f4cbe03bc3b4aaf1be6b269e631d5de8702a72fc",
+    "search_rv_Afumigatus": "610f7fcde691f290c5e2764350dbe402e8b88fc67cf76b8ad1f8940c3e80eb63",
+    "ref_fasta_Anidulans": "66f6a4650294598f96a361cb77aa52ef7d838a6510fafd2e6e455602ab418355",
+    "search_fw_Anidulans": "27cc31303efa93be3929de3ca0afb61f5c5d0ece274d05275c4f5ef5f1f5c342",
+    "search_rv_Anidulans": "a71e5bd60513f2aee922853d1e1ccabe82ef9f2ea0794fe583b2486e66219c04",
+    "ref_fasta_Calbicans": "5e49f15913722d518ddc7662fb2fd663de6ac72e8200c1dd7c202b70e79694e9",
+    "search_fw_Calbicans": "1d8b97d18d492651c25af5281fa81c0184b18b475ad6ade06ce44ec36f6bdd7f",
+    "search_rv_Calbicans": "3f455276f139cc258e4934a184fd4d955a56c112cb4f6a4571b721365dcc8a04",
+    "ref_fasta_Scerevisiae": "ff67ac6e6c9192838c1705199ccd9e9c751f372e22264846e9a39e8756e7a105",
+    "search_fw_Scerevisiae": "e3826f83ddf03c6778dd4c586c13fe995082ffe2b3ba117582220713cab8add4",
+    "search_rv_Scerevisiae": "a6a5bc5f91fe4d5f6886e6037f96d606db1e792474f800dcc2e10a53bed9b9bf",
+    "ref_fasta_Cneoformans": "5a61daf1bec420bb6496158972d9832f100282aa02d9100607ff269e29110322",
+    "search_fw_Cneoformans": "df48504e8d78abaaa7d7069ccdf1ac1eb437054d8438053731a081433816550e",
+    "search_rv_Cneoformans": "a50cd640bf129e9224da8f7c37781b0655b60feb88e287abb2d7c5e4806ba5c6"
+  }
+}

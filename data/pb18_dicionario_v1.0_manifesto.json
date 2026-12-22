@@ -1,0 +1,96 @@
+{
+  "package_version": "1.0.0",
+  "schema_version": "1.0.0",
+  "build_timestamp_utc": "2026-12-21T23:04:21.249629+00:00",
+  "species_id": "Pb18",
+  "output_db": "pb18_dicionario_v1.0.sqlite",
+  "output_db_bytes": 31055872,
+  "output_db_sha256": "0821bc2b4ec552f005cd2ed4754defa14692d1eb3a8e117c63580c1795f996e6",
+  "counts": {
+    "proteins": 8398,
+    "reviewed_swissprot": 53,
+    "unreviewed_trembl": 8345,
+    "uncharacterized": 2559,
+    "with_transmembrane_helices": 1047,
+    "aliases_indexed": 8533,
+    "eggnog_annotated": 7509,
+    "frozen_interpro_hits": 0
+  },
+  "eggnog_audit": {
+    "emapper_version": "emapper-2.1.13",
+    "expected_excluded_taxa": "38946",
+    "excluded_taxa_verified_in_header": true,
+    "import_go": false,
+    "n_annotated": 7509,
+    "governance_note": "Anotação putativa (emapper 2.1.13 / eggNOG 5.0.2, gênero Paracoccidioides excluído). GO do eggNOG NÃO importado: controle positivo de precisão = 0,525 < 0,6."
+  },
+  "orthology_summary": {
+    "Hcapsulatum": {
+      "1:1": 5922,
+      "sem hit": 1607,
+      "família": 546,
+      "1:1 parcial": 284,
+      "ambíguo": 39
+    },
+    "Anidulans": {
+      "1:1": 5099,
+      "sem hit": 2170,
+      "família": 585,
+      "1:1 parcial": 420,
+      "ambíguo": 124
+    },
+    "Afumigatus": {
+      "1:1": 5281,
+      "sem hit": 2077,
+      "família": 538,
+      "1:1 parcial": 384,
+      "ambíguo": 118
+    },
+    "Cneoformans": {
+      "sem hit": 3958,
+      "1:1": 2588,
+      "família": 896,
+      "1:1 parcial": 654,
+      "ambíguo": 302
+    },
+    "Scerevisiae": {
+      "sem hit": 4418,
+      "1:1": 2199,
+      "família": 857,
+      "1:1 parcial": 550,
+      "ambíguo": 374
+    },
+    "Calbicans": {
+      "sem hit": 4132,
+      "1:1": 2569,
+      "família": 841,
+      "1:1 parcial": 646,
+      "ambíguo": 210
+    }
+  },
+  "input_sha256": {
+    "config_yaml": "29e0a41410270e5ef898ad6f129b324036836477f3a759ce5027177fac697278",
+    "fasta_Pb18": "453be41ff2532bac73e9898f3af93f4934e1af6341dc1bc29c1081d0b53cae50",
+    "uniprot_topology_tsv": "ce9cfee32ee5481d421d4fb2a4a7e0dee04e8aa5abd5c7243e700090f72f2ff4",
+    "uniprot_go_tsv": "15d8df9000e4bb16030293d71ae26e831ec3d746a50b9a598a275a2bee3bf126",
+    "eggnog_annotations": "9ec8ba8c6443cb0debf14f236d81fda01ff3b7e095b322fd3b5504e8a55af3af",
+    "ref_fasta_Hcapsulatum": "b8c246ef9f90e7dc743a28eaf34d0c9955f728e78a1949db0844a1a38359e952",
+    "search_fw_Hcapsulatum": "795d5afe348f9e6cb6370f66deacc0930644e6599f52ce891c404ed868876b90",
+    "search_rv_Hcapsulatum": "eaac6a978c5e530321d8709589af0b5a60495fad3e4e6bd57f08869f5d353da6",
+    "ref_fasta_Anidulans": "66f6a4650294598f96a361cb77aa52ef7d838a6510fafd2e6e455602ab418355",
+    "search_fw_Anidulans": "96165ed7def7078797aff2ce5971454cf3f6fcd4d694ab92512a544ab79488eb",
+    "search_rv_Anidulans": "b83cd9ca0f9cbed2512ba9cad2c1535f7607962ee18eb0aca75e644f6972b524",
+    "ref_fasta_Afumigatus": "c8ebee38c1d93d81ca76f3844a3fe8eb50c6aeeb3d564205930438666873e2ef",
+    "search_fw_Afumigatus": "b7c8ae5898e2aeff01a0ad9a3645f56912f5feeb3381387c4ba0039eae2d18d5",
+    "search_rv_Afumigatus": "060a45e4129b62638218ba45272d8d6e903143f6705ed16a099206cce5036110",
+    "ref_fasta_Cneoformans": "5a61daf1bec420bb6496158972d9832f100282aa02d9100607ff269e29110322",
+    "search_fw_Cneoformans": "526b6920699e817bd73b5dfdf45ce922c71a7953bce1d550f12180ab56afe83c",
+    "search_rv_Cneoformans": "505780e3960f31a558ed3af11d8780f5d6762ef030d50000623ff0ba925c440c",
+    "ref_fasta_Scerevisiae": "ff67ac6e6c9192838c1705199ccd9e9c751f372e22264846e9a39e8756e7a105",
+    "search_fw_Scerevisiae": "4f5edfeae59bd3931e76ede1344c049c81ee2c0aeb1af6996ce8b41457228fd6",
+    "search_rv_Scerevisiae": "ebd2407e82129070d8902a4dc465fa61920ce85694211dd9d9501575d88dae82",
+    "ref_fasta_Calbicans": "5e49f15913722d518ddc7662fb2fd663de6ac72e8200c1dd7c202b70e79694e9",
+    "search_fw_Calbicans": "b00903a0294effbaee11d12139bbd16ebc8ab609cf4087015b7a6ce3351264b1",
+    "search_rv_Calbicans": "7bfcf0a2637e2773f26b6f5f86c6e921b5a65774623cbbc91a64c91dd210b8ad"
+  }
+}

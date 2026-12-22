@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dicionário de Ortologia Fúngica — v1.0</title>
+  <link rel="stylesheet" href="/static/styles.css?v=1.0.0" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">DO</div>
+      <div>
+        <h1>Dicionário de Ortologia Fúngica</h1>
+        <p class="subtitle">Ortologia RBH &bull; Escada de Confiança em 4 Níveis &bull; Dicionários RO + Projetos Separados (v1.0)</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="explorar">Explorar &amp; Buscar</button>
+      <button class="tab" data-tab="projetos">Projetos &amp; Importar</button>
+      <button class="tab" data-tab="lote">Anotar Lista &amp; Excel</button>
+      <button class="tab" data-tab="comparar">Comparar</button>
+      <button class="tab" data-tab="guia">Guia &amp; Glossário</button>
+      <button class="tab" data-tab="governanca">Sobre &amp; Atualizações</button>
+    </nav>
+  </header>
+
+  <!-- BARRA GLOBAL DE CONTEXTO -->
+  <div class="context-bar">
+    <div class="context-inner">
+      <div class="ctx-group">
+        <label for="global-db">Espécie / Banco:</label>
+        <select id="global-db"></select>
+      </div>
+      <div class="ctx-group">
+        <label for="global-exp">Projeto / Contraste ativo:</label>
+        <select id="global-exp"></select>
+      </div>
+      <div class="ctx-group" id="global-layer-wrap">
+        <label for="global-layer">Camada:</label>
+        <select id="global-layer"></select>
+      </div>
+      <button id="btn-goto-import" class="btn secondary small">+ Importar Contraste</button>
+    </div>
+    <div id="global-confounds-banner" class="confounds-banner hidden"></div>
+  </div>
+
+  <main class="container">
+    <!-- ABA 1: EXPLORAR & BUSCAR -->
+    <section id="tab-explorar" class="tab-panel active">
+      <div class="search-card">
+        <div class="search-row">
+          <input id="search-input" type="text" placeholder="Busque por acesso UniProt, locus/ORF (PADG_, SPBR_, CAALFM_, orf19.922), gene de fungo-modelo (ERG2, RIM101), Pfam ou texto..." autocomplete="off" />
+          <button id="btn-search" class="btn primary">Buscar</button>
+          <button id="btn-clear" class="btn ghost">Limpar</button>
+        </div>
+        <div class="quick-examples" id="quick-examples-row">
+          <span>Exemplos rápidos:</span>
+        </div>
+        <div class="filters-row">
+          <label class="check"><input type="checkbox" id="flt-unchar" /> Somente <em>Uncharacterized</em></label>
+          <label class="check"><input type="checkbox" id="flt-tm" /> Proteínas de Membrana (TM &ge; 1)</label>
+          <label class="check" id="flt-sig-wrap"><input type="checkbox" id="flt-sig" /> Significativas no contraste ativo</label>
+          <label class="check"><input type="checkbox" id="flt-noyeast" /> Sem hit em leveduras-modelo (<em>Sc</em> / <em>Ca</em>)</label>
+        </div>
+      </div>
+
+      <div id="ref-matches-box" class="ref-matches hidden"></div>
+
+      <div class="workspace-grid">
+        <div class="results-pane">
+          <div class="pane-header">
+            <h2 id="results-title">Resultados</h2>
+            <span id="results-count" class="muted">Carregando...</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Acesso / Locus</th>
+                  <th>Descrição (Nível 1) &amp; eggNOG (N3)</th>
+                  <th>TM</th>
+                  <th>Ortólogos (N2)</th>
+                  <th id="col-exp-head">Contraste ativo</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="detail-pane" id="detail-pane">
+          <div class="empty-detail">
+            <h3>Selecione uma proteína</h3>
+            <p>Clique em qualquer linha da tabela para abrir o <strong>Cartão de 4 Níveis de Confiança</strong>, alertas automáticos, dados dos contrastes e descoberta <strong>InterPro-N (Deep Learning)</strong>.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ABA 2: PROJETOS & IMPORTAR -->
+    <section id="tab-projetos" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>Que tipo de arquivo devo subir? (Projeto &rarr; Contraste &rarr; Camada)</h2>
+        <p class="muted">Cada tabela importada aqui entra como um <strong>Contraste</strong> (ex.: <em>pH 4.5 vs pH 6.5</em> ou <em>Fluconazol vs DMSO</em>) ou como uma <strong>nova camada estatística</strong> (ex.: anexar <code>limpa</code> a um contraste que só tinha <code>limma</code>). Se você só tem <strong>1 camada</strong> (ex.: apenas <code>limma</code> ou apenas <code>DESeq2</code>), funciona normalmente! Os nomes de <strong>Projeto</strong>, <strong>Condição Teste</strong> e <strong>Condição Controle</strong> definidos abaixo serão usados diretamente nos gráficos e tabelas exportadas.</p>
+        <div id="import-guide-grid" class="guide-cards-3"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Importar Contraste ou Nova Camada</h2>
+          <p class="muted">Formatos aceitos: <code>.tsv</code>, <code>.csv</code> (vírgula ou <code>;</code> brasileiro), <code>.txt</code> ou <code>.xlsx</code>. Salvo em <code>projetos/projetos.sqlite</code> (separado dos dicionários, preservado em rebuilds).</p>
+          <input type="file" id="proj-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
+
+          <div id="proj-mapping-box" class="hidden mapping-box">
+            <p id="proj-file-summary" class="muted"></p>
+            <div id="proj-inspect-warnings" class="hidden"></div>
+            <div class="table-wrap" style="max-height:145px;margin-bottom:10px;">
+              <table class="data-table compact">
+                <thead id="proj-preview-head"></thead>
+                <tbody id="proj-preview-body"></tbody>
+              </table>
+            </div>
+
+            <div class="form-grid" style="margin-bottom:8px;">
+              <label>Destino da importação:
+                <select id="proj-target-exp">
+                  <option value="">Criar novo Contraste</option>
+                </select>
+              </label>
+              <label>Nome da Camada / Método (ex.: limma, limpa, DESeq2, t_test):
+                <input id="proj-layer" type="text" value="limma" />
+              </label>
+            </div>
+
+            <div id="proj-new-contrast-fields" class="form-grid">
+              <label>Nome do Projeto / Estudo:
+                <input id="proj-study-name" type="text" placeholder="Ex.: Estresse oxidativo 2026" />
+              </label>
+              <label>Tipo de dado:
+                <select id="proj-type">
+                  <option value="proteomics_dia">Proteômica quantitativa (DIA)</option>
+                  <option value="proteomics_dda">Proteômica quantitativa (DDA / LFQ / TMT)</option>
+                  <option value="rnaseq">Transcriptômica (RNA-seq)</option>
+                  <option value="custom">Outro ensaio / tabela quantitativa</option>
+                </select>
+              </label>
+              <label>Condição Teste (numerador, <code>logFC &gt; 0</code>):
+                <input id="proj-cond-test" type="text" placeholder="Ex.: Tratado / pH 4.5 / 24h" />
+              </label>
+              <label>Condição Controle (denominador, <code>logFC &lt; 0</code>):
+                <input id="proj-cond-ctrl" type="text" placeholder="Ex.: Controle / pH 6.5 / 0h" />
+              </label>
+            </div>
+
+            <div class="form-grid" style="margin-top:8px;">
+              <label>Coluna de Identificador (obrigatória — UniProt ou Locus/ORF):
+                <select id="proj-map-id"></select>
+              </label>
+              <label>Coluna de Variação / log2 Fold Change (opcional):
+                <select id="proj-map-logfc"></select>
+              </label>
+              <label>Coluna de Significância / p-valor ou FDR (opcional):
+                <select id="proj-map-adjp"></select>
+              </label>
+              <label>Tipo de p-valor na coluna selecionada:
+                <select id="proj-pval-type">
+                  <option value="adjusted">Ajustado (FDR / q-value / padj / BH)</option>
+                  <option value="nominal_unadjusted">Nominal NÃO ajustado (ex.: -Log p-value do Perseus)</option>
+                </select>
+              </label>
+              <label>Coluna de Status / Direção (opcional):
+                <select id="proj-map-status"></select>
+              </label>
+              <label>Coluna de Precursores / Peptídeos (opcional):
+                <select id="proj-map-nprec"></select>
+              </label>
+            </div>
+
+            <div class="filters-row" style="margin-top:10px;">
+              <label class="check"><input type="checkbox" id="proj-neglog10" /> Coluna de significância está em <code>-log10(p)</code> (converter para p-valor)</label>
+              <label class="check"><input type="checkbox" id="proj-filter-contam" checked /> Remover decoys e contaminantes (<code>REV__</code>, <code>CON__</code>, <code>cRAP</code>)</label>
+            </div>
+
+            <label style="display:block;margin-top:10px;font-size:12.2px;font-weight:600;">
+              Observações experimentais / confounds (opcional — exibido como contexto quando este contraste estiver ativo):
+              <input id="proj-confounds" type="text" style="width:100%;margin-top:3px;" placeholder="Ex.: 3 réplicas biológicas; meio com tampão..." />
+            </label>
+
+            <div class="actions-row">
+              <button id="btn-proj-ingest" class="btn primary">Importar e Ativar na Interface</button>
+            </div>
+            <div id="proj-feedback" class="feedback"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="pane-header">
+            <h2>Projetos &amp; Contrastes Salvos nesta Espécie</h2>
+            <button id="btn-proj-clear-all" class="btn danger small" disabled>Limpar todos (esta espécie)</button>
+          </div>
+          <p class="muted">Cada linha representa um contraste (que pode ter 1 ou várias camadas estatísticas). Clique em <strong>Ativar</strong> para explorar, em <strong>Excluir</strong> para remover um contraste ou em <strong>Limpar todos</strong> para zerar esta espécie.</p>
+          <div class="table-wrap" style="max-height:560px;">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Projeto / Contraste &amp; Camadas</th>
+                  <th>Proteínas</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="proj-list-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ANOTAR LISTA & EXCEL (USO PONTUAL) -->
+    <section id="tab-lote" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <p class="muted" style="margin:0;"><strong>Uso pontual (não altera os projetos salvos):</strong> anote rapidamente uma lista de IDs ou planilha avulsa com os 4 Níveis de Confiança. Ao exportar, o arquivo <code>.xlsx</code> (3 abas auditadas) é salvo automaticamente em <code>saidas/tabelas/</code> dentro da pasta do aplicativo e também baixado no navegador.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>1. Colar Lista de IDs ou Nomes de Genes</h2>
+          <p class="muted">Um por linha: acessos UniProt, locus/ORF ou símbolos de fungos-modelo (ex.: <code>ERG2</code>, <code>OLE1</code>, <code>RIM101</code>).</p>
+          <textarea id="batch-textarea" rows="7" placeholder="ERG2&#10;OLE1&#10;RIM101&#10;C1FYX3"></textarea>
+          <label class="check" style="margin-top:8px;"><input type="checkbox" id="batch-include-exp" checked /> Anexar colunas do Contraste ativo (se houver)</label>
+          <div class="actions-row">
+            <button id="btn-batch-run" class="btn primary">Anotar lista</button>
+            <button id="btn-batch-export" class="btn success" disabled>Exportar Excel Auditado (.xlsx)</button>
+          </div>
+          <div id="batch-save-banner" class="save-banner hidden"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Enriquecer uma Planilha Avulsa (.tsv, .csv, .xlsx)</h2>
+          <p class="muted">Todas as colunas originais são preservadas ao lado das colunas dos 4 Níveis de Confiança.</p>
+          <input type="file" id="batch-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
+          <div id="batch-file-box" class="hidden mapping-box">
+            <p id="batch-file-summary" class="muted"></p>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;">
+              Qual coluna contém os IDs (UniProt, Locus/ORF ou nome de gene)?
+              <select id="batch-file-idcol"></select>
+            </label>
+            <div class="actions-row">
+              <button id="btn-batch-file-run" class="btn primary">Anotar planilha</button>
+            </div>
+            <div id="batch-file-feedback" class="feedback"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="pane-header">
+          <h2>Prévia da Anotação em Lote</h2>
+          <span id="batch-stats" class="muted">Nenhuma anotação rodada ainda.</span>
+        </div>
+        <div id="batch-homonym-banner" class="hidden" style="margin-bottom:10px;"></div>
+        <div class="table-wrap" style="max-height:420px;">
+          <table class="data-table compact">
+            <thead id="batch-thead"></thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: COMPARAR EXPERIMENTOS & CAMADAS -->
+    <section id="tab-comparar" class="tab-panel">
+      <div class="card" id="cmp-matrix-card" style="margin-bottom:14px;">
+        <div class="pane-header">
+          <h2>Matriz de Correlação entre Camadas Estatísticas &amp; Contrastes (Pearson <em>r</em>)</h2>
+          <span class="muted">Clique em qualquer célula para carregar aquele par no scatterplot abaixo</span>
+        </div>
+        <div id="cmp-matrix-wrap" class="table-wrap" style="max-height:260px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Comparação Detalhada (Scatterplot + Tabela Filtrável)</h2>
+        <div class="filters-row">
+          <label>Lado A: <select id="cmp-exp-a"></select></label>
+          <label>Camada A: <select id="cmp-layer-a"></select></label>
+          <label>Lado B: <select id="cmp-exp-b"></select></label>
+          <label>Camada B: <select id="cmp-layer-b"></select></label>
+          <button id="btn-compare" class="btn primary">Comparar</button>
+        </div>
+        <div class="filters-row">
+          <input id="cmp-search" type="text" placeholder="Filtrar por acesso, locus, descrição ou eggNOG..." style="min-width:230px;" />
+          <label class="check"><input type="checkbox" id="cmp-only-sig" checked /> Significativas ou Inversões</label>
+          <label class="check"><input type="checkbox" id="cmp-only-shared" /> Somente compartilhadas</label>
+          <label class="check"><input type="checkbox" id="cmp-only-inv" /> Somente inversões</label>
+          <label class="check"><input type="checkbox" id="cmp-only-unchar" /> Somente <em>Uncharacterized</em></label>
+          <label class="check"><input type="checkbox" id="cmp-only-tm" /> Membrana (TM &ge; 1)</label>
+          <label>|logFC| mín.:
+            <select id="cmp-min-lfc">
+              <option value="0">0 (todos)</option>
+              <option value="0.58">0,58 (~1,5&times;)</option>
+              <option value="1.0">1,00 (2&times;)</option>
+              <option value="1.5">1,50 (~2,8&times;)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="cmp-kpis" class="kpi-grid" style="margin-top:12px;"></div>
+
+        <div class="compare-grid" style="margin-top:14px;">
+          <div class="scatter-card">
+            <h3 style="margin:0 0 6px;font-size:14px;">Dispersão log2FC (Lado A &times; Lado B)</h3>
+            <div id="cmp-scatter-wrap" class="scatter-wrap"></div>
+            <div class="muted" style="margin-top:6px;font-size:11.5px;">
+              <span class="dot dot-inv"></span> Inversão (ambos sig.) &nbsp;
+              <span class="dot dot-sig"></span> Sig. concordante &nbsp;
+              <span class="dot dot-ns"></span> Demais compartilhadas
+            </div>
+            <div class="scatter-controls">
+              <label style="font-size:12px;font-weight:600;">Rotular no gráfico:
+                <select id="scatter-label-mode" style="margin-top:2px;width:100%;">
+                  <option value="none">Sem rótulos</option>
+                  <option value="top8">Top 8 maiores |logFC|</option>
+                  <option value="inversions">Somente inversões</option>
+                  <option value="custom">Genes/acessos específicos</option>
+                </select>
+              </label>
+              <input id="scatter-custom-labels" class="hidden" type="text" placeholder="Ex.: ERG2, OLE1, DPL1, C1GFU9" style="width:100%;margin-top:6px;" />
+              <div class="actions-row" style="margin-top:8px;">
+                <button id="btn-export-svg" class="btn secondary small">Salvar SVG (vetorial)</button>
+                <button id="btn-export-png" class="btn success small">Salvar PNG (300 DPI)</button>
+              </div>
+              <div id="fig-save-banner" class="save-banner hidden"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="max-height:540px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Acesso / Locus</th>
+                  <th>Descrição / eggNOG</th>
+                  <th>TM</th>
+                  <th id="cmp-th-a">Lado A</th>
+                  <th id="cmp-th-b">Lado B</th>
+                  <th>&Delta; logFC</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: GUIA & GLOSSÁRIO (UNIVERSAL) -->
+    <section id="tab-guia" class="tab-panel">
+      <div class="guide-grid">
+        <div class="card">
+          <h2>O que este Dicionário aborda?</h2>
+          <p>Em fungos patogênicos e não-modelo (como <em>Paracoccidioides brasiliensis</em>, <em>Sporothrix brasiliensis</em> e espécies de <em>Candida</em>), muitas proteínas ainda aparecem nos bancos públicos apenas como <code>Uncharacterized protein</code>. Este aplicativo conecta cada proteoma alvo a fungos-modelo bem estudados na literatura, com <strong>rastreabilidade SHA-256</strong> e <strong>separação rigorosa de níveis de evidência</strong>.</p>
+          <h3>Como escolher o fluxo certo</h3>
+          <ul class="guide-list">
+            <li><strong>Explorar só o genoma/ortologia:</strong> selecione <code>Somente Dicionário (sem experimento)</code> na barra superior.</li>
+            <li><strong>Analisar seus experimentos (1 ou vários contrastes/camadas):</strong> importe na aba <strong>Projetos &amp; Importar</strong>. Defina claramente <em>Condição Teste (logFC &gt; 0)</em> e <em>Condição Controle (logFC &lt; 0)</em>.</li>
+            <li><strong>Comparar camadas estatísticas ou contrastes:</strong> use a aba <strong>Comparar</strong> (matriz de Pearson <em>r</em> + scatterplot exportável em SVG e PNG 300 DPI).</li>
+            <li><strong>Onde ficam salvos meus arquivos?</strong> Toda planilha exportada é salva em <code>saidas/tabelas/</code> e toda figura em <code>saidas/figuras/</code> dentro da pasta do aplicativo (além do download automático pelo navegador).</li>
+          </ul>
+          <h3>Cuidados gerais de interpretação</h3>
+          <ul class="guide-list">
+            <li><strong>Abundância &ne; atividade ou fluxo:</strong> enzima mais abundante não prova maior fluxo metabólico ou ativação pós-traducional.</li>
+            <li><strong>Proteínas de membrana (TM &ge; 1):</strong> podem sofrer recuperação diferencial na extração em proteômica total; avalie quedas moderadas com cautela.</li>
+            <li><strong>Poucos precursores/peptídeos (&le; 2) ou padrão on/off:</strong> priorize a leitura de detecção/presença em vez da magnitude numérica.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Ortólogos, Parálogos e Homônimos</h2>
+          <table class="data-table compact">
+            <thead>
+              <tr><th>Conceito</th><th>Definição</th><th>Exemplo ilustrativo em fungos</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Homólogos</strong></td>
+                <td>Genes/proteínas com ancestral evolutivo comum (termo geral).</td>
+                <td>Superfamílias de quinases MAPK, transportadores ABC ou ligases HECT.</td>
+              </tr>
+              <tr>
+                <td><strong>Ortólogos (<code>1:1</code>)</strong></td>
+                <td>Homólogos separados por <strong>especiação</strong> (mesmo gene ancestral em espécies distintas). Tendem a conservar função.</td>
+                <td><code>ARO1</code> ou <code>ERG2</code> mantendo correspondência <code>1:1</code> entre fungos filamentosos e leveduras.</td>
+              </tr>
+              <tr>
+                <td><strong>Parálogos (<code>ambíguo</code> / <code>família</code>)</strong></td>
+                <td>Homólogos surgidos por <strong>duplicação gênica</strong> dentro de uma linhagem. Frequentemente divergem em função ou compartimento.</td>
+                <td>Uma ligase HECT da família <code>TOM1/HUWE1</code> pode aparecer como hit distante de <code>Rsp5</code> sem ser seu ortólogo verdadeiro.</td>
+              </tr>
+              <tr>
+                <td><strong>Homônimos</strong></td>
+                <td><strong>Mesma sigla/nome</strong> usado em espécies diferentes para proteínas totalmente distintas!</td>
+                <td><code>atrR</code> (fator de transcrição regulador de transportadores ABC em <em>A. fumigatus</em> e <em>A. nidulans</em>) vs. <code>ATRR</code> (glicina betaína redutase em <em>A. nidulans</em>, <code>A0A1U8QWA2</code>); <code>efg1</code> em <em>S. cerevisiae</em> vs. <code>EFG1</code> em <em>C. albicans</em>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>As 5 Classes de Ortologia (DIAMOND RBH)</h2>
+          <p class="muted">Cada proteína é alinhada nos dois sentidos (alvo &rarr; referência e referência &rarr; alvo) com DIAMOND <code>--ultra-sensitive</code>:</p>
+          <ul class="guide-list">
+            <li><span class="badge cls-1to1">1:1</span> Melhor hit recíproco nos dois sentidos e cobertura &ge; 50% em ambas as proteínas, sem parálogo competidor próximo.</li>
+            <li><span class="badge cls-parcial">1:1 parcial</span> Recíproco nos dois sentidos, mas cobertura &lt; 50% em alguma sequência (domínio conservado).</li>
+            <li><span class="badge cls-ambiguo">ambíguo</span> Recíproco, mas 2º hit tem bitscore &ge; 90% do 1º (ou empate) — parálogos muito próximos.</li>
+            <li><span class="badge cls-familia">família</span> Hit unilateral (não recíproco): pertence à mesma família, mas outro gene é o melhor par da referência.</li>
+            <li><span class="badge cls-semhit">sem hit</span> Nenhum hit com e-value &le; 1e-5. <strong>Não prova ausência do gene!</strong> Investigue no Nível 4 (InterPro-N / 3D).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>A Escada de Confiança em 4 Níveis</h2>
+          <div class="tier-doc t1"><strong>Nível 1 — Anotação UniProt (Swiss-Prot <code>reviewed</code> / TrEMBL <code>unreviewed</code> + Topologia + GO):</strong> Base oficial do proteoma; confira sempre o selo <code>reviewed</code> vs. <code>unreviewed</code> (a maioria dos proteomas de fungos não-modelo é TrEMBL).</div>
+          <div class="tier-doc t2"><strong>Nível 2 — Ortologia RBH (DIAMOND):</strong> Mapeamento comparativo entre espécies com bitscore, cobertura e alerta de 2º hit.</div>
+          <div class="tier-doc t3"><strong>Nível 3 — Anotação Putativa (eggNOG, gênero excluído):</strong> Pistas de nome, COG e PFAM para leitura exploratória (GO bloqueado do enriquecimento primário por governança).</div>
+          <div class="tier-doc t4"><strong>Nível 4 — Descoberta (InterPro HMM + InterPro-N Deep Learning + 3D):</strong> Predições de IA (<code>InterPro-N</code>) e links para <code>AlphaFold DB</code> / <code>Foldseek</code> para proteínas "únicas"/mal caracterizadas. Sempre tratado como <strong>hipótese a validar</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 6: GOVERNANÇA & BANCO -->
+    <section id="tab-governanca" class="tab-panel">
+      <div class="kpi-grid" id="gov-kpis"></div>
+      <div class="two-col" style="margin-top:16px;">
+        <div class="card">
+          <h2>Cobertura Filogenética por Referência (Nível 2)</h2>
+          <div class="table-wrap">
+            <table class="data-table compact">
+              <thead>
+                <tr><th>Espécie</th><th>1:1</th><th>1:1 parcial</th><th>ambíguo</th><th>família</th><th>sem hit</th></tr>
+              </thead>
+              <tbody id="gov-ortho-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Auditoria, Licenças &amp; Pasta de Saídas</h2>
+          <div id="gov-audit-box"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="pane-header">
+          <h2>Bancos de Espécies em <code>data/</code> &amp; Atualizações</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn-check-release" class="btn primary small">Verificar nova Release (GitHub)</button>
+            <button id="btn-check-uniprot" class="btn ghost small">Status no UniProt (informativo)</button>
+          </div>
+        </div>
+        <div id="gov-updates-box" class="hidden" style="margin-bottom:10px;"></div>
+
+        <div class="mapping-box" style="margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="gov-release-url" type="text" placeholder="URL do .zip da Release no GitHub (ou deixe vazio para usar a última Release configurada)" style="flex:1;min-width:260px;" />
+            <button id="btn-download-release" class="btn primary small">Baixar / Atualizar da Release</button>
+            <label class="btn secondary small" style="cursor:pointer;margin:0;">
+              Carregar pacote .zip local
+              <input type="file" id="gov-upload-zip" accept=".zip" style="display:none;" />
+            </label>
+          </div>
+          <div id="gov-db-action-status" class="feedback" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr><th>Arquivo (somente leitura)</th><th>Espécie</th><th>Schema</th><th>Proteínas</th><th>Reviewed (Swiss-Prot)</th><th>Contrastes (projetos.sqlite)</th></tr>
+            </thead>
+            <tbody id="gov-dbs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:16px;">
+        <div class="card">
+          <div class="pane-header">
+            <h2>Como Citar os Bancos &amp; Algoritmos</h2>
+            <button id="btn-copy-citation" class="btn secondary small">Copiar texto para Métodos</button>
+          </div>
+          <p id="copy-citation-status" class="muted" style="margin-top:0;">Ao publicar resultados gerados com o Dicionário de Ortologia, cite os recursos primários de cada nível utilizado:</p>
+          <ul class="guide-list" style="font-size:12.5px;">
+            <li><strong>Nível 1 — UniProtKB (CC BY 4.0):</strong> The UniProt Consortium, <em>Nucleic Acids Research</em> (2025) — <a href="https://doi.org/10.1093/nar/gkae1010" target="_blank" rel="noopener">DOI: 10.1093/nar/gkae1010</a>.</li>
+            <li><strong>Nível 2 — DIAMOND (GPL-3.0):</strong> Buchfink, Reuter &amp; Drost, <em>Nature Methods</em> 18:366–368 (2021) — <a href="https://doi.org/10.1038/s41592-021-01101-x" target="_blank" rel="noopener">DOI: 10.1038/s41592-021-01101-x</a>.</li>
+            <li><strong>Nível 3 — eggNOG-mapper v2 &amp; eggNOG 5.0 (AGPL-3.0, quando presente):</strong> Cantalapiedra et al., <em>Mol. Biol. Evol.</em> 38:5825–5829 (2021) — <a href="https://doi.org/10.1093/molbev/msab293" target="_blank" rel="noopener">DOI: 10.1093/molbev/msab293</a>; Huerta-Cepas et al., <em>NAR</em> 47:D309–D314 (2019) — <a href="https://doi.org/10.1093/nar/gky1085" target="_blank" rel="noopener">DOI: 10.1093/nar/gky1085</a>.</li>
+            <li><strong>Nível 4 — InterPro &amp; InterPro-N (EMBL-EBI):</strong> Blum et al., <em>Nucleic Acids Research</em> 53(D1):D444–D456 (2025) — <a href="https://doi.org/10.1093/nar/gkae1082" target="_blank" rel="noopener">DOI: 10.1093/nar/gkae1082</a>.</li>
+            <li><strong>Nível 4 — AlphaFold2 &amp; AlphaFold DB (CC BY 4.0):</strong> Jumper et al., <em>Nature</em> 596:583–589 (2021) — <a href="https://doi.org/10.1038/s41586-021-03819-2" target="_blank" rel="noopener">DOI: 10.1038/s41586-021-03819-2</a>; Varadi et al., <em>NAR</em> 52(D1):D368–D375 (2024) — <a href="https://doi.org/10.1093/nar/gkad1011" target="_blank" rel="noopener">DOI: 10.1093/nar/gkad1011</a>.</li>
+            <li><strong>Nível 4 — Foldseek (GPL-3.0):</strong> van Kempen et al., <em>Nature Biotechnology</em> 42:243–246 (2024) — <a href="https://doi.org/10.1038/s41587-023-01773-0" target="_blank" rel="noopener">DOI: 10.1038/s41587-023-01773-0</a>.</li>
+            <li><strong>Nomenclatura <em>Candida</em> (<code>orf19.*</code>/<code>CaO19.*</code>):</strong> Candida Genome Database (CGD), Skrzypek et al., <em>NAR</em> 45(D1):D592–D596 (2017) — <a href="https://doi.org/10.1093/nar/gkw924" target="_blank" rel="noopener">DOI: 10.1093/nar/gkw924</a>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Licenças &amp; Desinstalação Portátil</h2>
+          <ul class="guide-list" style="font-size:12.5px;">
+            <li><strong>Código do aplicativo:</strong> GNU General Public License v3.0 ou posterior (<code>GPL-3.0-or-later</code>).</li>
+            <li><strong>Bibliotecas de suporte:</strong> Python (PSF), SQLite (Domínio Público), FastAPI / Uvicorn / openpyxl / PyYAML / pytest (MIT/BSD), pandas / httpx (BSD-3-Clause), uv (Apache-2.0 / MIT).</li>
+            <li><strong>Compliance:</strong> nenhum arquivo do KEGG é incluído ou redistribuído; nenhum e-mail pessoal é enviado a APIs externas.</li>
+          </ul>
+          <div class="tier-notice" style="margin-top:10px;">
+            <strong>Desinstalar ou limpar ambiente:</strong> este aplicativo é 100% portátil (nada é gravado no Registro nem no <code>PATH</code> do Windows). Para remover <code>.venv/</code>, <code>.tools/</code>, <code>work_species/</code> e todos os bancos <code>data/*.sqlite</code> (preservando ou apagando <code>projetos/</code> e <code>saidas/</code>), feche esta janela do servidor e execute <strong><code>DESINSTALAR.bat</code></strong> (Windows) ou <strong><code>bash desinstalar.sh</code></strong> (Linux/macOS). Para remover apenas contrastes importados, use os botões <strong>Excluir</strong> ou <strong>Limpar todos</strong> na aba <strong>Projetos &amp; Importar</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PARA CARTÃO DE PROTEÍNA ABERTO PELA ABA COMPARAR -->
+  <div id="protein-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <strong>Cartão de 4 Níveis</strong>
+        <button id="modal-close" class="btn ghost small">Fechar &times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=1.0.0"></script>
+</body>
+</html>

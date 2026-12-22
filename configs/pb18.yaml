@@ -1,0 +1,85 @@
+# Manifesto de Build — v1.0: Paracoccidioides brasiliensis Pb18 (dicionário público limpo)
+# Todos os caminhos relativos são resolvidos a partir da raiz do workspace ou do pacote.
+
+schema_version: "1.0.0"
+
+ui_examples:
+  - label: "ERG2 (esterol)"
+    query: "ERG2"
+  - label: "RIM101 (TF pH)"
+    query: "RIM101"
+  - label: "OLE1 (membrana TM)"
+    query: "OLE1"
+  - label: "KRE9 (família)"
+    query: "KRE9"
+  - label: "HOG1 (estresse)"
+    query: "HOG1"
+  - label: "peroxiredoxin"
+    query: "peroxiredoxin"
+
+species:
+  id: "Pb18"
+  scientific_name: "Paracoccidioides brasiliensis"
+  strain: "Pb18"
+  taxon_id: 502780
+  excluded_genus_taxon_id: 38946
+  proteome_id: "UP000001628"
+  uniprot_release: "2026_04"
+  fasta_path: "dados_anotacao/UP000001628_502780_UniProt2026_04.fasta"
+  locus_tag_prefix: "PADG_"
+
+orthology:
+  method: "DIAMOND 2.2.9 blastp --ultra-sensitive --evalue 1e-5 --max-target-seqs 25"
+  coverage_min: 0.5
+  ambiguity_ratio: 0.9
+  references_dir: "analises_exploratorias/20261207_ortologia_referencias/ref"
+  searches_dir: "analises_exploratorias/20261207_ortologia_referencias/busca"
+  target_search_prefix: "Pb18"
+  references:
+    - id: "Hcapsulatum"
+      short: "Hc"
+      scientific_name: "Histoplasma capsulatum"
+      strain: "G186AR"
+      proteome_id: "UP000001631"
+    - id: "Anidulans"
+      short: "An"
+      scientific_name: "Aspergillus nidulans"
+      strain: "FGSC A4"
+      proteome_id: "UP000000560"
+    - id: "Afumigatus"
+      short: "Af"
+      scientific_name: "Aspergillus fumigatus"
+      strain: "Af293"
+      proteome_id: "UP000002530"
+    - id: "Cneoformans"
+      short: "Cn"
+      scientific_name: "Cryptococcus neoformans"
+      strain: "H99"
+      proteome_id: "UP000010091"
+    - id: "Scerevisiae"
+      short: "Sc"
+      scientific_name: "Saccharomyces cerevisiae"
+      strain: "S288C"
+      proteome_id: "UP000002311"
+    - id: "Calbicans"
+      short: "Ca"
+      scientific_name: "Candida albicans"
+      strain: "SC5314"
+      proteome_id: "UP000000559"
+
+annotations:
+  uniprot_topology_tsv: "gemini/analises_exploratorias/dados_congelados/uniprot_UP000001628_topologia_dominios.tsv"
+  uniprot_go_tsv: "dados_anotacao/uniprot_UP000001628_GO_20261109.tsv"
+  eggnog:
+    annotations_path: "dados_anotacao/EggNog3_local/rodada3.emapper.annotations"
+    expected_excluded_taxa: "38946"
+    import_go: false
+    governance_note: "Anotação putativa (emapper 2.1.13 / eggNOG 5.0.2, gênero Paracoccidioides excluído). GO do eggNOG NÃO importado: controle positivo de precisão = 0,525 < 0,6."
+  frozen_interpro_dir: ""
+
+# Experimentos do laboratório ficam sempre separados em projetos/projetos.sqlite
+experiments: []
+
+regression_reference:
+  pb18_centrico_tsv: "analises_exploratorias/20261207_ortologia_referencias/saida/pb18_centrico.tsv"
+  resumo_tsv: "analises_exploratorias/20261207_ortologia_referencias/saida/resumo.tsv"

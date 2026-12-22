@@ -1,0 +1,35 @@
+# Ambientes virtuais, ferramentas portáteis locais (.tools/uv.exe) e caches Python
+.venv/
+.tools/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Dados locais do pesquisador (projetos inéditos, cache ao vivo InterPro-N e exportações)
+projetos/
+saidas/figuras/*.svg
+saidas/figuras/*.png
+saidas/tabelas/*.xlsx
+saidas/tabelas/*.tsv
+saidas/tabelas/*.csv
+
+# Arquivos intermediários pesados de download/DIAMOND e pacotes de release (reprodutíveis via script)
+work_species/
+release_dist/
+
+# Bancos binários SQLite grandes (distribuir via GitHub Releases / LFS; manifestos JSON permanecem versionados!)
+data/*.sqlite
+data/.installed_release.json
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.tmp
+
+# Configs temporários gerados pelo assistente de reconstrução (podem conter caminhos locais)
+configs/*_auto.yaml
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

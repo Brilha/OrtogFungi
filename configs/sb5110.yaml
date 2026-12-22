@@ -1,0 +1,98 @@
+# Manifesto de Build — v1.0: Sporothrix brasiliensis 5110 (UP000031575)
+# Painel de 9 referências incluindo S. schenckii ATCC 58251 (UP000018087, Reference proteome), N. crassa OR74A (UP000001805) e Pb18.
+
+schema_version: "1.0.0"
+
+ui_examples:
+  - label: "ERG2 (esterol)"
+    query: "ERG2"
+  - label: "RIM101 (pH)"
+    query: "RIM101"
+  - label: "OLE1 (membrana TM)"
+    query: "OLE1"
+  - label: "HOG1 (estresse)"
+    query: "HOG1"
+  - label: "peroxiredoxin"
+    query: "peroxiredoxin"
+  - label: "chitin"
+    query: "chitin"
+
+species:
+  id: "Sb5110"
+  scientific_name: "Sporothrix brasiliensis"
+  strain: "5110"
+  taxon_id: 1398154
+  excluded_genus_taxon_id: 29907
+  proteome_id: "UP000031575"
+  uniprot_release: "2026_12_stream"
+  fasta_path: "gemini/dicionario_ortologia/work_species/downloads/UP000031575_Sb5110.fasta"
+  locus_tag_prefix: "SPBR_"
+
+orthology:
+  method: "DIAMOND 2.2.9 blastp --ultra-sensitive --evalue 1e-5 --max-target-seqs 25"
+  coverage_min: 0.5
+  ambiguity_ratio: 0.9
+  references_dir: "analises_exploratorias/20261207_ortologia_referencias/ref"
+  searches_dir: "gemini/dicionario_ortologia/work_species/busca_Sb5110"
+  target_search_prefix: "Sb5110"
+  references:
+    - id: "Sschenckii"
+      short: "Ss"
+      scientific_name: "Sporothrix schenckii"
+      strain: "ATCC 58251"
+      proteome_id: "UP000018087"
+      fasta_path: "gemini/dicionario_ortologia/work_species/downloads/UP000018087_Sschenckii.fasta"
+    - id: "Ncrassa"
+      short: "Nc"
+      scientific_name: "Neurospora crassa"
+      strain: "OR74A"
+      proteome_id: "UP000001805"
+      fasta_path: "gemini/dicionario_ortologia/work_species/downloads/UP000001805_Ncrassa.fasta"
+    - id: "Pb18"
+      short: "Pb"
+      scientific_name: "Paracoccidioides brasiliensis"
+      strain: "Pb18"
+      proteome_id: "UP000001628"
+      fasta_path: "dados_anotacao/UP000001628_502780_UniProt2026_04.fasta"
+    - id: "Hcapsulatum"
+      short: "Hc"
+      scientific_name: "Histoplasma capsulatum"
+      strain: "G186AR"
+      proteome_id: "UP000001631"
+    - id: "Afumigatus"
+      short: "Af"
+      scientific_name: "Aspergillus fumigatus"
+      strain: "Af293"
+      proteome_id: "UP000002530"
+    - id: "Anidulans"
+      short: "An"
+      scientific_name: "Aspergillus nidulans"
+      strain: "FGSC A4"
+      proteome_id: "UP000000560"
+    - id: "Calbicans"
+      short: "Ca"
+      scientific_name: "Candida albicans"
+      strain: "SC5314"
+      proteome_id: "UP000000559"
+    - id: "Scerevisiae"
+      short: "Sc"
+      scientific_name: "Saccharomyces cerevisiae"
+      strain: "S288C"
+      proteome_id: "UP000002311"
+    - id: "Cneoformans"
+      short: "Cn"
+      scientific_name: "Cryptococcus neoformans"
+      strain: "H99"
+      proteome_id: "UP000010091"
+
+annotations:
+  uniprot_topology_tsv: "gemini/dicionario_ortologia/work_species/downloads/UP000031575_topologia.tsv"
+  uniprot_go_tsv: "gemini/dicionario_ortologia/work_species/downloads/UP000031575_GO.tsv"
+  eggnog:
+    annotations_path: ""
+    expected_excluded_taxa: "29907"
+    import_go: false
+    governance_note: "Nível 3 (eggNOG) opcional ainda não executado para Sb5110; Níveis 1, 2 e 4 (InterPro-N) ativos."
+  frozen_interpro_dir: ""
+
+experiments: []

@@ -1,0 +1,88 @@
+# Manifesto de Build — v1.0: Candida albicans SC5314 (UP000000559)
+# Nota biológica (Clado CTG): C. albicans traduz CUG como Serina; este build utiliza
+# exclusivamente o proteoma proteico já traduzido oficialmente do UniProt.
+
+schema_version: "1.0.0"
+
+ui_examples:
+  - label: "ERG11 (azóis)"
+    query: "ERG11"
+  - label: "ERG2 (esterol)"
+    query: "ERG2"
+  - label: "CDR1 (efluxo ABC)"
+    query: "CDR1"
+  - label: "RIM101 (pH)"
+    query: "RIM101"
+  - label: "HOG1 (estresse)"
+    query: "HOG1"
+  - label: "peroxiredoxin"
+    query: "peroxiredoxin"
+
+species:
+  id: "Calbicans"
+  scientific_name: "Candida albicans"
+  strain: "SC5314"
+  taxon_id: 237561
+  excluded_genus_taxon_id: 5475
+  proteome_id: "UP000000559"
+  uniprot_release: "2026_04"
+  fasta_path: "analises_exploratorias/20261207_ortologia_referencias/ref/Calbicans/UP000000559.fasta"
+  locus_tag_prefix: "CAALFM_"
+
+orthology:
+  method: "DIAMOND 2.2.9 blastp --ultra-sensitive --evalue 1e-5 --max-target-seqs 25"
+  coverage_min: 0.5
+  ambiguity_ratio: 0.9
+  references_dir: "analises_exploratorias/20261207_ortologia_referencias/ref"
+  searches_dir: "gemini/dicionario_ortologia/work_species/busca_Calbicans"
+  target_search_prefix: "Calbicans"
+  references:
+    - id: "Scerevisiae"
+      short: "Sc"
+      scientific_name: "Saccharomyces cerevisiae"
+      strain: "S288C"
+      proteome_id: "UP000002311"
+    - id: "Pb18"
+      short: "Pb"
+      scientific_name: "Paracoccidioides brasiliensis"
+      strain: "Pb18"
+      proteome_id: "UP000001628"
+      fasta_path: "dados_anotacao/UP000001628_502780_UniProt2026_04.fasta"
+    - id: "Sb5110"
+      short: "Sb"
+      scientific_name: "Sporothrix brasiliensis"
+      strain: "5110"
+      proteome_id: "UP000031575"
+      fasta_path: "gemini/dicionario_ortologia/work_species/downloads/UP000031575_Sb5110.fasta"
+    - id: "Hcapsulatum"
+      short: "Hc"
+      scientific_name: "Histoplasma capsulatum"
+      strain: "G186AR"
+      proteome_id: "UP000001631"
+    - id: "Afumigatus"
+      short: "Af"
+      scientific_name: "Aspergillus fumigatus"
+      strain: "Af293"
+      proteome_id: "UP000002530"
+    - id: "Anidulans"
+      short: "An"
+      scientific_name: "Aspergillus nidulans"
+      strain: "FGSC A4"
+      proteome_id: "UP000000560"
+    - id: "Cneoformans"
+      short: "Cn"
+      scientific_name: "Cryptococcus neoformans"
+      strain: "H99"
+      proteome_id: "UP000010091"
+
+annotations:
+  uniprot_topology_tsv: "gemini/dicionario_ortologia/work_species/downloads/UP000000559_topologia.tsv"
+  uniprot_go_tsv: "gemini/dicionario_ortologia/work_species/downloads/UP000000559_GO.tsv"
+  eggnog:
+    annotations_path: ""
+    expected_excluded_taxa: "5475"
+    import_go: false
+    governance_note: "Para C. albicans, o Nível 1 (UniProt/CGD) já tem ampla curadoria; Nível 3 (eggNOG) opcional."
+  frozen_interpro_dir: ""
+
+experiments: []

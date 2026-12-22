@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "github_repo": "",
+  "download_url": "",
+  "zip_filename": "dicionario_ortologia_bancos_v1.0.0.zip",
+  "zip_sha256": "49bde512f266d0f8acfb163ce944cd898d8ba99a43934f534737af9facea5d34",
+  "databases": {
+    "calbicans_dicionario_v1.0.sqlite": "f8822d739c391048ff4816ee047bb6a2272aaf7bf0ab610a7a01551f99ad0b03",
+    "pb18_dicionario_v1.0.sqlite": "0821bc2b4ec552f005cd2ed4754defa14692d1eb3a8e117c63580c1795f996e6",
+    "sb5110_dicionario_v1.0.sqlite": "c1e0839203b2cc0a67b109e3bd005caab2bcfb05e02e6cab96725b3ab20b86f3"
+  },
+  "note": "Preencha 'github_repo' (ex.: 'usuario/dicionario-ortologia-fungica') e/ou 'download_url' com o link do asset .zip na aba Releases do GitHub."
+}

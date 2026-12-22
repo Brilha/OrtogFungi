@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dicionario-ortologia"
+version = "1.0.0"
+description = "Dicionário de ortologia e anotação funcional auditável com Escada de Confiança em 4 níveis para fungos patogênicos (P. brasiliensis, S. brasiliensis, Candida spp.)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "GPL-3.0-or-later"}
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pandas>=2.1",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+dicionario-build = "dicionario_ortologia.builder.build_atlas:main"
+dicionario-ui = "dicionario_ortologia.app.server:run_cli"
+dicionario-cli = "dicionario_ortologia.cli.atlas_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"dicionario_ortologia.app" = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

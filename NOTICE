@@ -1,0 +1,73 @@
+Dicionário de Ortologia Fúngica
+Copyright (c) 2026 Dicionário de Ortologia Contributors
+
+Este software (código-fonte em src/, scripts/, tests/, configs/ e interface web)
+é distribuído sob a GNU General Public License v3.0 ou posterior (GPL-3.0-or-later).
+O texto integral da licença encontra-se no arquivo LICENSE na raiz deste repositório.
+
+===============================================================================
+AVISO SOBRE LICENÇAS DE DADOS BIOLÓGICOS, ANOTAÇÕES DERIVADAS E SOFTWARES EXTERNOS
+===============================================================================
+
+A licença GPL-3.0-or-later aplica-se EXCLUSIVAMENTE ao código-fonte deste
+repositório e não altera nem substitui as licenças ou termos de uso das bases
+biológicas e ferramentas externas utilizadas na construção ou consulta do sistema:
+
+1. UniProtKB (proteomas, sinônimos, Gene Ontology, topologia e referências cruzadas)
+   - Licença: Creative Commons Attribution 4.0 International (CC BY 4.0).
+   - Fonte: https://www.uniprot.org/
+   - Referência: The UniProt Consortium, Nucleic Acids Research (2025),
+     DOI: 10.1093/nar/gkae1010.
+
+2. InterPro, Pfam e InterPro-N (EMBL-EBI)
+   - Consultados sob demanda via API pública oficial do EMBL-EBI; os resultados
+     em cache local ficam restritos ao arquivo projetos/projetos.sqlite do usuário.
+   - Termos: dados abertos EMBL-EBI (CC0 / CC BY 4.0).
+   - Fonte: https://www.ebi.ac.uk/interpro/
+   - Referência: Blum et al., Nucleic Acids Research 53(D1):D444–D456 (2025),
+     DOI: 10.1093/nar/gkae1082.
+
+3. AlphaFold Protein Structure Database (Google DeepMind & EMBL-EBI)
+   - Acessado via links externos para visualização de estruturas 3D.
+   - Licença: CC BY 4.0.
+   - Fonte: https://alphafold.ebi.ac.uk/
+   - Referências: Jumper et al., Nature 596:583–589 (2021),
+     DOI: 10.1038/s41586-021-03819-2; Varadi et al., Nucleic Acids Research
+     52(D1):D368–D375 (2024), DOI: 10.1093/nar/gkad1011.
+
+4. eggNOG-mapper v2 e banco eggNOG 5.0 (EMBL)
+   - O software eggNOG-mapper (licença AGPL-3.0) e os bancos binários brutos do
+     eggNOG NÃO são empacotados nem redistribuídos neste repositório.
+   - Entretanto, o banco pré-compilado de Paracoccidioides brasiliensis Pb18
+     distribuído na Release (pb18_dicionario_v1.0.sqlite) inclui 7.509 anotações
+     putativas derivadas geradas com eggNOG-mapper 2.1.13 contra o banco
+     eggNOG 5.0.2 (com --excluded_taxa 38946 e termos GO bloqueados da camada
+     primária). Os dados do banco eggNOG v5 são distribuídos pelo EMBL sob
+     CC BY 4.0.
+   - Referências: Cantalapiedra et al., Mol. Biol. Evol. 38(12):5825–5829 (2021),
+     DOI: 10.1093/molbev/msab293; Huerta-Cepas et al., Nucleic Acids Research
+     47(D1):D309–D314 (2019), DOI: 10.1093/nar/gky1085.
+
+5. DIAMOND e Foldseek
+   - Softwares independentes sob licença GPL-3.0.
+   - DIAMOND não é redistribuído neste repositório (usado separadamente pelo
+     mantenedor na etapa de construção dos bancos de ortologia).
+   - Foldseek é acessado exclusivamente via link externo na interface.
+   - Referências: Buchfink et al., Nature Methods 18:366–368 (2021),
+     DOI: 10.1038/s41592-021-01101-x; van Kempen et al., Nature Biotechnology
+     42:243–246 (2024), DOI: 10.1038/s41587-023-01773-0.
+
+6. Candida Genome Database (CGD)
+   - Identificadores sistemáticos de Candida albicans (orf19.* / CaO19.*) são
+     propagados via anotações oficiais do UniProtKB.
+   - Referência: Skrzypek et al., Nucleic Acids Research 45(D1):D592–D596 (2017),
+     DOI: 10.1093/nar/gkw924.
+
+7. Bibliotecas de Software de Suporte (compatíveis com GPL-3.0)
+   - Python (PSF License), SQLite (Domínio Público), FastAPI / Uvicorn /
+     openpyxl / PyYAML / pytest (MIT / BSD), pandas / httpx (BSD-3-Clause),
+     uv (Apache-2.0 / MIT — baixado sob demanda apenas pelo instalador Windows).
+
+8. KEGG (NÃO incluído nem redistribuído)
+   - Nenhum arquivo, mapeamento ou dump do KEGG é incluído ou redistribuído
+     neste repositório ou nos pacotes de Release.
