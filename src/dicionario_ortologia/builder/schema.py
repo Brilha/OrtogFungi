@@ -215,6 +215,17 @@ CREATE TABLE IF NOT EXISTS experiment_values (
     PRIMARY KEY (exp_id, accession, layer)
 );
 
+CREATE TABLE IF NOT EXISTS experiment_layer_sources (
+    exp_id TEXT NOT NULL,
+    layer TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    sheet_name TEXT NOT NULL DEFAULT '',
+    source_label TEXT NOT NULL,
+    source_sha256 TEXT NOT NULL DEFAULT '',
+    loaded_at TEXT NOT NULL,
+    PRIMARY KEY (exp_id, layer)
+);
+
 CREATE TABLE IF NOT EXISTS user_deep_discovery (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     species_id TEXT NOT NULL,

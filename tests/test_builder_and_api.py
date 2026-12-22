@@ -778,7 +778,7 @@ def test_delete_all_experiments_for_species(isolated_env):
 
 
 def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
-    """Planilhas Excel (.xlsx) com várias abas: detecta abas, pré-seleciona aba de dados, importa abas distintas e anota em lote."""
+    """Planilhas Excel (.xlsx) multi-aba: abas com espaços nas bordas, origem por camada, lote e rejeição clara de .xls."""
     client = isolated_env["client"]
 
     wb = openpyxl.Workbook()
@@ -787,11 +787,12 @@ def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
     ws0.append(["Nota", "Valor"])
     ws0.append(["Experimento", "Teste multi-aba"])
 
-    ws1 = wb.create_sheet("Limma_pH")
+    # Abas intencionalmente com espaço no início/fim (bug real de nomes de aba no Excel)
+    ws1 = wb.create_sheet(" Limma ")
     ws1.append(["Protein", "logFC", "adj.P.Val"])
     ws1.append(["C1G5X0", 1.8, 0.001])
 
-    ws2 = wb.create_sheet("Limpa_pH")
+    ws2 = wb.create_sheet("Limpa ")
     ws2.append(["Accession", "log2FC", "FDR"])
     ws2.append(["C1GBE9", -2.3, 0.002])
 
@@ -799,30 +800,30 @@ def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
     wb.save(buf)
     xlsx_bytes = buf.getvalue()
 
-    # 1) Inspecao sem sheet_name lista as 3 abas e pula 'Resumo' automaticamente para 'Limma_pH'
+    # 1) Inspecao sem sheet_name lista as 3 abas preservando espacos e pula 'Resumo' automaticamente para ' Limma '
     r_insp = client.post(
         "/api/batch/upload_inspect",
         files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
     )
     assert r_insp.status_code == 200, r_insp.text
     insp = r_insp.json()
-    assert insp["sheets"] == ["Resumo", "Limma_pH", "Limpa_pH"]
-    assert insp["selected_sheet"] == "Limma_pH"
+    assert insp["sheets"] == ["Resumo", " Limma ", "Limpa "]
+    assert insp["selected_sheet"] == " Limma "
     assert insp["suggested_mapping"]["id_col"] == "Protein"
 
-    # 2) Inspecao explicita da 3ª aba ('Limpa_pH')
+    # 2) Inspecao explicita da 3ª aba ('Limpa ') preservando espaco no fim
     r_insp2 = client.post(
         "/api/batch/upload_inspect",
         files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
-        data={"sheet_name": "Limpa_pH"},
+        data={"sheet_name": "Limpa "},
     )
     assert r_insp2.status_code == 200, r_insp2.text
     insp2 = r_insp2.json()
-    assert insp2["selected_sheet"] == "Limpa_pH"
+    assert insp2["selected_sheet"] == "Limpa "
     assert insp2["suggested_mapping"]["id_col"] == "Accession"
     assert insp2["suggested_mapping"]["logfc_col"] == "log2FC"
 
-    # 3) Importar aba Limma_pH (camada limma) e depois anexar aba Limpa_pH (camada limpa) ao mesmo contraste
+    # 3) Importar aba ' Limma ' (camada limma) e depois anexar aba 'Limpa ' (camada limpa) ao mesmo contraste
     r_up1 = client.post(
         "/api/experiments/upload",
         files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
@@ -834,12 +835,12 @@ def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
             "id_col": "Protein",
             "logfc_col": "logFC",
             "adjp_col": "adj.P.Val",
-            "sheet_name": "Limma_pH",
+            "sheet_name": " Limma ",
         },
     )
     assert r_up1.status_code == 200, r_up1.text
     exp_id = r_up1.json()["exp_id"]
-    assert r_up1.json()["sheet_name"] == "Limma_pH"
+    assert r_up1.json()["sheet_name"] == " Limma "
 
     r_up2 = client.post(
         "/api/experiments/upload",
@@ -853,22 +854,75 @@ def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
             "id_col": "Accession",
             "logfc_col": "log2FC",
             "adjp_col": "FDR",
-            "sheet_name": "Limpa_pH",
+            "sheet_name": "Limpa ",
         },
     )
     assert r_up2.status_code == 200, r_up2.text
-    assert r_up2.json()["sheet_name"] == "Limpa_pH"
+    assert r_up2.json()["sheet_name"] == "Limpa "
+
+    # Verifica rastreamento de arquivo + aba POR CAMADA no overview e no detalhe da proteína
+    ov_exp = [e for e in client.get("/api/overview").json()["experiments"] if e["exp_id"] == exp_id][0]
+    assert ov_exp["layer_sources"]["limma"]["filename"] == "multi.xlsx"
+    assert ov_exp["layer_sources"]["limma"]["sheet_name"] == " Limma "
+    assert ov_exp["layer_sources"]["limpa"]["filename"] == "multi.xlsx"
+    assert ov_exp["layer_sources"]["limpa"]["sheet_name"] == "Limpa "
+
+    # Substituir apenas a camada 'limpa' por outro arquivo/aba atualiza só a origem da camada 'limpa'
+    wb_v2 = openpyxl.Workbook()
+    ws_v2 = wb_v2.active
+    ws_v2.title = "Limpa_v2"
+    ws_v2.append(["Accession", "log2FC", "FDR"])
+    ws_v2.append(["C1GBE9", -2.9, 0.0005])
+    buf_v2 = io.BytesIO()
+    wb_v2.save(buf_v2)
+
+    r_up3 = client.post(
+        "/api/experiments/upload",
+        files={"file": ("limpa_novo.xlsx", buf_v2.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={
+            "exp_name": "pH MultiAba",
+            "project_name": "Teste MultiAba",
+            "target_exp_id": exp_id,
+            "assay_type": "proteomics_dia",
+            "layer_name": "limpa",
+            "id_col": "Accession",
+            "logfc_col": "log2FC",
+            "adjp_col": "FDR",
+            "sheet_name": "Limpa_v2",
+        },
+    )
+    assert r_up3.status_code == 200, r_up3.text
+    ov_exp2 = [e for e in client.get("/api/overview").json()["experiments"] if e["exp_id"] == exp_id][0]
+    assert ov_exp2["layer_sources"]["limma"]["sheet_name"] == " Limma "
+    assert ov_exp2["layer_sources"]["limpa"]["filename"] == "limpa_novo.xlsx"
+    assert ov_exp2["layer_sources"]["limpa"]["sheet_name"] == "Limpa_v2"
 
     det_limpa = client.get("/api/protein/C1GBE9").json()
     limpa_vals = [e for e in det_limpa["experiments"] if e["layer"] == "limpa"]
-    assert len(limpa_vals) == 1 and abs(limpa_vals[0]["logfc"] - (-2.3)) < 1e-6
+    assert len(limpa_vals) == 1 and abs(limpa_vals[0]["logfc"] - (-2.9)) < 1e-6
+    assert limpa_vals[0]["layer_filename"] == "limpa_novo.xlsx"
+    assert limpa_vals[0]["layer_sheet_name"] == "Limpa_v2"
 
-    # 4) Anotacao em lote direto da 3ª aba ('Limpa_pH')
+    # 4) Anotacao em lote direto da 3ª aba ('Limpa ') + erro 400 claro para aba inexistente e .xls antigo
     r_batch = client.post(
         "/api/batch/annotate_file",
         files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
-        data={"id_col": "Accession", "sheet_name": "Limpa_pH"},
+        data={"id_col": "Accession", "sheet_name": "Limpa "},
     )
     assert r_batch.status_code == 200, r_batch.text
     rows = r_batch.json()["rows"]
     assert len(rows) == 1 and rows[0]["accession"] == "C1GBE9"
+
+    r_bad_sheet = client.post(
+        "/api/batch/annotate_file",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={"id_col": "Accession", "sheet_name": "Inexistente"},
+    )
+    assert r_bad_sheet.status_code == 400
+
+    r_old_xls = client.post(
+        "/api/batch/upload_inspect",
+        files={"file": ("legado.xls", b"dummy", "application/vnd.ms-excel")},
+    )
+    assert r_old_xls.status_code == 400
+    assert ".xls" in r_old_xls.json()["detail"]

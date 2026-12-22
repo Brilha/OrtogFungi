@@ -418,7 +418,7 @@ def create_app(
                 filter_contaminants=filter_contaminants,
                 confounds_note=confounds_note,
                 species_id=ov["species_id"],
-                sheet_name=sheet_name or None,
+                sheet_name=sheet_name if (sheet_name is not None and sheet_name != "") else None,
             )
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))

@@ -160,6 +160,15 @@ def get_overview(
             if primary in layers:
                 layers = [primary] + [l for l in layers if l != primary]
             ed["layers"] = layers
+            ls_rows = conn.execute(
+                """
+                SELECT layer, filename, sheet_name, source_label, source_sha256, loaded_at
+                FROM proj.experiment_layer_sources
+                WHERE exp_id = ?
+                """,
+                (ed["exp_id"],),
+            ).fetchall()
+            ed["layer_sources"] = {str(lr["layer"]): dict(lr) for lr in ls_rows}
             exps.append(ed)
 
         ui_examples = meta.get("ui_examples")
@@ -571,9 +580,14 @@ def get_protein_detail(
                 """
                 SELECT ev.*, e.project_name, e.name AS exp_name,
                        e.condition_test, e.condition_control, e.contrast_label,
-                       e.assay_type, e.primary_layer, e.secondary_layer, e.confounds_note
+                       e.assay_type, e.primary_layer, e.secondary_layer, e.confounds_note,
+                       COALESCE(ls.source_label, e.source_name, '') AS layer_source_label,
+                       COALESCE(ls.filename, '') AS layer_filename,
+                       COALESCE(ls.sheet_name, '') AS layer_sheet_name
                 FROM proj.experiment_values ev
                 JOIN proj.experiments e ON e.exp_id = ev.exp_id
+                LEFT JOIN proj.experiment_layer_sources ls
+                  ON ls.exp_id = ev.exp_id AND ls.layer = ev.layer
                 WHERE ev.accession = ? AND e.species_id = ?
                 ORDER BY e.loaded_at DESC, ev.layer
                 """,

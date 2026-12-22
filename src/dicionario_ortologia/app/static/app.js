@@ -295,7 +295,13 @@ function renderProjectsList(ov) {
   tbody.innerHTML = exps
     .map((e) => {
       const isAct = e.exp_id === state.activeExpId;
-      const lyrs = (e.layers || []).map((l) => `<code>${esc(l)}</code>`).join(" ");
+      const lsrc = e.layer_sources || {};
+      const lyrs = (e.layers || [])
+        .map((l) => {
+          const src = lsrc[l]?.source_label ? ` title="Origem: ${esc(lsrc[l].source_label)}"` : "";
+          return `<code${src}>${esc(l)}</code>`;
+        })
+        .join(" ");
       const condInfo =
         e.condition_test && e.condition_control
           ? `<span>log2FC(&gt;0): <strong>${esc(e.condition_test)}</strong> / (&lt;0): <strong>${esc(e.condition_control)}</strong></span>`
@@ -755,8 +761,8 @@ async function runProjectIngest() {
   fd.append("nprec_col", document.getElementById("proj-map-nprec").value);
   fd.append("filter_contaminants", String(document.getElementById("proj-filter-contam").checked));
   fd.append("confounds_note", document.getElementById("proj-confounds").value);
-  const selectedSheet = document.getElementById("proj-sheet-select")?.value || "";
-  if (selectedSheet) fd.append("sheet_name", selectedSheet);
+  const selectedSheet = document.getElementById("proj-sheet-select")?.value ?? "";
+  if (selectedSheet !== "") fd.append("sheet_name", selectedSheet);
   if (state.activeDbId) fd.append("db_id", state.activeDbId);
 
   const resp = await fetch("/api/experiments/upload", { method: "POST", body: fd });
@@ -899,17 +905,24 @@ async function handleBatchFileSelect(ev) {
 
 async function runBatchFromFile() {
   if (!state.batchFile) return;
+  const fb = document.getElementById("batch-file-feedback");
+  fb.textContent = "Anotando planilha...";
   const fd = new FormData();
   fd.append("file", state.batchFile);
   fd.append("id_col", document.getElementById("batch-file-idcol").value);
-  const selectedSheet = document.getElementById("batch-file-sheet")?.value || "";
-  if (selectedSheet) fd.append("sheet_name", selectedSheet);
+  const selectedSheet = document.getElementById("batch-file-sheet")?.value ?? "";
+  if (selectedSheet !== "") fd.append("sheet_name", selectedSheet);
   if (state.activeDbId) fd.append("db_id", state.activeDbId);
   const incExp = document.getElementById("batch-include-exp").checked && state.activeExpId !== NO_EXP ? state.activeExpId : "";
   fd.append("include_experiment_id", incExp);
   const resp = await fetch("/api/batch/annotate_file", { method: "POST", body: fd });
-  renderBatchTable(await resp.json());
-  document.getElementById("batch-file-feedback").textContent = "Planilha anotada! Clique em 'Exportar Excel Auditado (.xlsx)' acima.";
+  const data = await resp.json();
+  if (!resp.ok) {
+    fb.textContent = `Erro ao anotar planilha: ${data.detail || resp.status}`;
+    return;
+  }
+  renderBatchTable(data);
+  fb.textContent = "Planilha anotada! Clique em 'Exportar Excel Auditado (.xlsx)' acima.";
 }
 
 async function exportBatchExcel() {

@@ -110,7 +110,7 @@
         <div class="card">
           <h2>Importar Contraste ou Nova Camada</h2>
           <p class="muted">Formatos aceitos: <code>.tsv</code>, <code>.csv</code> (vírgula ou <code>;</code> brasileiro), <code>.txt</code> ou <code>.xlsx</code>. Salvo em <code>projetos/projetos.sqlite</code> (separado dos dicionários, preservado em rebuilds).</p>
-          <input type="file" id="proj-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
+          <input type="file" id="proj-file" accept=".tsv,.csv,.txt,.xlsx" />
 
           <div id="proj-mapping-box" class="hidden mapping-box">
             <div id="proj-sheet-wrap" class="hidden" style="margin-bottom:8px;">
@@ -244,7 +244,7 @@
         <div class="card">
           <h2>2. Enriquecer uma Planilha Avulsa (.tsv, .csv, .xlsx)</h2>
           <p class="muted">Todas as colunas originais são preservadas ao lado das colunas dos 4 Níveis de Confiança.</p>
-          <input type="file" id="batch-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
+          <input type="file" id="batch-file" accept=".tsv,.csv,.txt,.xlsx" />
           <div id="batch-file-box" class="hidden mapping-box">
             <div id="batch-file-sheet-wrap" class="hidden" style="margin-bottom:8px;">
               <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;">
@@ -534,6 +534,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=1.0.1"></script>
+  <script src="/static/app.js?v=1.0.2"></script>
 </body>
 </html>

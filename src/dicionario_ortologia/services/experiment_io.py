@@ -124,7 +124,11 @@ def _detect_delimiter(text: str) -> str:
 
 def _list_excel_sheets(file_bytes: bytes, filename: str) -> List[str]:
     name_low = filename.lower()
-    if not (name_low.endswith(".xlsx") or name_low.endswith(".xls")):
+    if name_low.endswith(".xls") and not name_low.endswith(".xlsx"):
+        raise ValueError(
+            "Formato Excel antigo (.xls) não é suportado. Salve o arquivo como .xlsx, .tsv ou .csv e tente novamente."
+        )
+    if not name_low.endswith(".xlsx"):
         return []
     with pd.ExcelFile(io.BytesIO(file_bytes)) as xf:
         return [str(s) for s in xf.sheet_names]
@@ -136,14 +140,18 @@ def _read_table_bytes(
     sheet_name: Optional[str] = None,
 ) -> pd.DataFrame:
     name_low = filename.lower()
+    if name_low.endswith(".xls") and not name_low.endswith(".xlsx"):
+        raise ValueError(
+            "Formato Excel antigo (.xls) não é suportado. Salve o arquivo como .xlsx, .tsv ou .csv e tente novamente."
+        )
     bio = io.BytesIO(file_bytes)
-    if name_low.endswith(".xlsx") or name_low.endswith(".xls"):
+    if name_low.endswith(".xlsx"):
         with pd.ExcelFile(bio) as xf:
             sheets = [str(s) for s in xf.sheet_names]
             if not sheets:
                 raise ValueError("O arquivo Excel não contém nenhuma aba legível.")
-            if sheet_name is not None and str(sheet_name).strip():
-                wanted = str(sheet_name).strip()
+            if sheet_name is not None and sheet_name != "":
+                wanted = str(sheet_name)
                 if wanted not in sheets:
                     raise ValueError(
                         f"Aba '{wanted}' não encontrada no Excel. Abas disponíveis: {', '.join(sheets)}"
@@ -270,8 +278,8 @@ def inspect_uploaded_file(
     auto_picked_sheet = False
 
     if sheets:
-        if sheet_name is not None and str(sheet_name).strip():
-            selected_sheet = str(sheet_name).strip()
+        if sheet_name is not None and sheet_name != "":
+            selected_sheet = str(sheet_name)
             df = _read_table_bytes(file_bytes, filename, sheet_name=selected_sheet)
             cols = [str(c) for c in df.columns]
             sug = _guess_columns(cols)
@@ -463,7 +471,7 @@ def ingest_experiment_file(
     sheet_name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Ingere contraste ou camada exclusivamente em ``projetos.sqlite`` sem tocar no dicionário RO."""
-    clean_sheet = str(sheet_name).strip() if sheet_name else None
+    clean_sheet = str(sheet_name) if (sheet_name is not None and sheet_name != "") else None
     df = _read_table_bytes(file_bytes, filename, sheet_name=clean_sheet)
     if id_col not in df.columns:
         raise ValueError(f"Coluna de ID '{id_col}' não encontrada no arquivo.")
@@ -718,6 +726,16 @@ def ingest_experiment_file(
                     ),
                 )
 
+            # Registra a origem exata (arquivo + aba + SHA-256) específica desta camada
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO experiment_layer_sources (
+                    exp_id, layer, filename, sheet_name, source_label, source_sha256, loaded_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (exp_id, layer_clean, filename, clean_sheet or "", source_label, sha, now_iso),
+            )
+
             # Ao reenviar a mesma camada no mesmo contraste, limpa completamente a anterior (zero mistura!)
             cur_del = conn.execute(
                 "DELETE FROM experiment_values WHERE exp_id = ? AND layer = ?",
@@ -843,6 +861,7 @@ def delete_experiment(
     try:
         with conn:
             cur_v = conn.execute("DELETE FROM experiment_values WHERE exp_id = ?", (exp_id,))
+            conn.execute("DELETE FROM experiment_layer_sources WHERE exp_id = ?", (exp_id,))
             cur_e = conn.execute("DELETE FROM experiments WHERE exp_id = ?", (exp_id,))
         return {
             "deleted": cur_e.rowcount > 0,
@@ -874,9 +893,11 @@ def delete_all_experiments(
                     return {"deleted_experiments": 0, "deleted_values": 0, "species_id": species_id}
                 ph = ",".join("?" for _ in exp_ids)
                 cur_v = conn.execute(f"DELETE FROM experiment_values WHERE exp_id IN ({ph})", exp_ids)
+                conn.execute(f"DELETE FROM experiment_layer_sources WHERE exp_id IN ({ph})", exp_ids)
                 cur_e = conn.execute("DELETE FROM experiments WHERE species_id = ?", (species_id,))
             else:
                 cur_v = conn.execute("DELETE FROM experiment_values")
+                conn.execute("DELETE FROM experiment_layer_sources")
                 cur_e = conn.execute("DELETE FROM experiments")
         return {
             "deleted_experiments": int(cur_e.rowcount),
