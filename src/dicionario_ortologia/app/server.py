@@ -329,10 +329,13 @@ def create_app(
         )
 
     @app.post("/api/batch/upload_inspect")
-    async def api_upload_inspect(file: UploadFile = File(...)):
+    async def api_upload_inspect(
+        file: UploadFile = File(...),
+        sheet_name: Optional[str] = Form(None),
+    ):
         content = await file.read()
         try:
-            return inspect_uploaded_file(content, file.filename or "upload.tsv")
+            return inspect_uploaded_file(content, file.filename or "upload.tsv", sheet_name=sheet_name)
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Não foi possível ler a planilha: {exc}")
 
@@ -340,6 +343,7 @@ def create_app(
     async def api_batch_annotate_file(
         file: UploadFile = File(...),
         id_col: str = Form(...),
+        sheet_name: Optional[str] = Form(None),
         db_id: Optional[str] = Form(None),
         species_id: Optional[str] = Form(None),
         include_experiment_id: Optional[str] = Form(None),
@@ -349,7 +353,10 @@ def create_app(
         db = _get_db(db_id)
         ov = get_overview(db, species_id=species_id, projects_db_path=app.state.projects_db)
         content = await file.read()
-        df = _read_table_bytes(content, file.filename or "upload.tsv")
+        try:
+            df = _read_table_bytes(content, file.filename or "upload.tsv", sheet_name=sheet_name)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Não foi possível ler a planilha: {exc}")
         if id_col not in df.columns:
             raise HTTPException(status_code=400, detail=f"Coluna '{id_col}' não encontrada.")
         records = df.fillna("").to_dict(orient="records")
@@ -381,6 +388,7 @@ def create_app(
         nprec_col: Optional[str] = Form(None),
         filter_contaminants: bool = Form(True),
         confounds_note: str = Form(""),
+        sheet_name: Optional[str] = Form(None),
         db_id: Optional[str] = Form(None),
         species_id: Optional[str] = Form(None),
     ):
@@ -410,6 +418,7 @@ def create_app(
                 filter_contaminants=filter_contaminants,
                 confounds_note=confounds_note,
                 species_id=ov["species_id"],
+                sheet_name=sheet_name or None,
             )
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc))

@@ -638,23 +638,46 @@ function renderProteinDetail(det, containerEl) {
 }
 
 // --- PROJETOS & IMPORTAÇÃO ---
-async function handleProjectFileSelect(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  state.projFile = file;
+async function inspectProjectFile(file, sheetName = null, resetMeta = false) {
   const fd = new FormData();
   fd.append("file", file);
+  if (sheetName) fd.append("sheet_name", sheetName);
   const resp = await fetch("/api/batch/upload_inspect", { method: "POST", body: fd });
   const info = await resp.json();
+  if (!resp.ok) {
+    document.getElementById("proj-feedback").textContent = `Erro ao ler planilha: ${info.detail || resp.status}`;
+    return;
+  }
 
   document.getElementById("proj-mapping-box").classList.remove("hidden");
-  document.getElementById("proj-file-summary").textContent = `Arquivo '${info.filename}': ${info.n_rows} linhas, ${info.columns.length} colunas.`;
-  const baseName = file.name.replace(/\.[^.]+$/, "");
-  document.getElementById("proj-study-name").value = baseName;
-  if (baseName.toLowerCase().includes("_vs_")) {
-    const [t, c] = baseName.split(/_vs_/i);
-    document.getElementById("proj-cond-test").value = t;
-    document.getElementById("proj-cond-ctrl").value = c;
+  const sheetWrap = document.getElementById("proj-sheet-wrap");
+  const sheetSel = document.getElementById("proj-sheet-select");
+  const sheets = info.sheets || [];
+  if (sheets.length > 1) {
+    sheetWrap.classList.remove("hidden");
+    sheetSel.innerHTML = "";
+    sheets.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      if (s === info.selected_sheet) opt.selected = true;
+      sheetSel.appendChild(opt);
+    });
+  } else {
+    sheetWrap.classList.add("hidden");
+    sheetSel.innerHTML = "";
+  }
+
+  const sheetSuffix = info.selected_sheet ? ` (aba '${info.selected_sheet}')` : "";
+  document.getElementById("proj-file-summary").textContent = `Arquivo '${info.filename}'${sheetSuffix}: ${info.n_rows} linhas, ${info.columns.length} colunas.`;
+  if (resetMeta) {
+    const baseName = file.name.replace(/\.[^.]+$/, "");
+    document.getElementById("proj-study-name").value = baseName;
+    if (baseName.toLowerCase().includes("_vs_")) {
+      const [t, c] = baseName.split(/_vs_/i);
+      document.getElementById("proj-cond-test").value = t;
+      document.getElementById("proj-cond-ctrl").value = c;
+    }
   }
 
   const head = document.getElementById("proj-preview-head");
@@ -697,6 +720,13 @@ async function handleProjectFileSelect(ev) {
   }
 }
 
+async function handleProjectFileSelect(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  state.projFile = file;
+  await inspectProjectFile(file, null, true);
+}
+
 async function runProjectIngest() {
   if (!state.projFile) return;
   const fb = document.getElementById("proj-feedback");
@@ -725,6 +755,8 @@ async function runProjectIngest() {
   fd.append("nprec_col", document.getElementById("proj-map-nprec").value);
   fd.append("filter_contaminants", String(document.getElementById("proj-filter-contam").checked));
   fd.append("confounds_note", document.getElementById("proj-confounds").value);
+  const selectedSheet = document.getElementById("proj-sheet-select")?.value || "";
+  if (selectedSheet) fd.append("sheet_name", selectedSheet);
   if (state.activeDbId) fd.append("db_id", state.activeDbId);
 
   const resp = await fetch("/api/experiments/upload", { method: "POST", body: fd });
@@ -817,16 +849,36 @@ async function runBatchFromText() {
   renderBatchTable(await resp.json());
 }
 
-async function handleBatchFileSelect(ev) {
-  const file = ev.target.files[0];
-  if (!file) return;
-  state.batchFile = file;
+async function inspectBatchFile(file, sheetName = null) {
   const fd = new FormData();
   fd.append("file", file);
+  if (sheetName) fd.append("sheet_name", sheetName);
   const resp = await fetch("/api/batch/upload_inspect", { method: "POST", body: fd });
   const info = await resp.json();
+  if (!resp.ok) {
+    document.getElementById("batch-file-feedback").textContent = `Erro ao ler planilha: ${info.detail || resp.status}`;
+    return;
+  }
   document.getElementById("batch-file-box").classList.remove("hidden");
-  document.getElementById("batch-file-summary").textContent = `Arquivo '${info.filename}': ${info.n_rows} linhas.`;
+  const sheetWrap = document.getElementById("batch-file-sheet-wrap");
+  const sheetSel = document.getElementById("batch-file-sheet");
+  const sheets = info.sheets || [];
+  if (sheets.length > 1) {
+    sheetWrap.classList.remove("hidden");
+    sheetSel.innerHTML = "";
+    sheets.forEach((s) => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      if (s === info.selected_sheet) opt.selected = true;
+      sheetSel.appendChild(opt);
+    });
+  } else {
+    sheetWrap.classList.add("hidden");
+    sheetSel.innerHTML = "";
+  }
+  const sheetSuffix = info.selected_sheet ? ` (aba '${info.selected_sheet}')` : "";
+  document.getElementById("batch-file-summary").textContent = `Arquivo '${info.filename}'${sheetSuffix}: ${info.n_rows} linhas.`;
   const sel = document.getElementById("batch-file-idcol");
   sel.innerHTML = "";
   info.columns.forEach((c) => {
@@ -838,11 +890,20 @@ async function handleBatchFileSelect(ev) {
   });
 }
 
+async function handleBatchFileSelect(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  state.batchFile = file;
+  await inspectBatchFile(file, null);
+}
+
 async function runBatchFromFile() {
   if (!state.batchFile) return;
   const fd = new FormData();
   fd.append("file", state.batchFile);
   fd.append("id_col", document.getElementById("batch-file-idcol").value);
+  const selectedSheet = document.getElementById("batch-file-sheet")?.value || "";
+  if (selectedSheet) fd.append("sheet_name", selectedSheet);
   if (state.activeDbId) fd.append("db_id", state.activeDbId);
   const incExp = document.getElementById("batch-include-exp").checked && state.activeExpId !== NO_EXP ? state.activeExpId : "";
   fd.append("include_experiment_id", incExp);
@@ -1410,12 +1471,18 @@ window.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("proj-new-contrast-fields").classList.toggle("hidden", isAppend);
   });
   document.getElementById("proj-file").addEventListener("change", handleProjectFileSelect);
+  document.getElementById("proj-sheet-select")?.addEventListener("change", (ev) => {
+    if (state.projFile) inspectProjectFile(state.projFile, ev.target.value, false);
+  });
   document.getElementById("btn-proj-ingest").addEventListener("click", runProjectIngest);
 
   // Lote
   document.getElementById("btn-batch-run").addEventListener("click", runBatchFromText);
   document.getElementById("btn-batch-export").addEventListener("click", exportBatchExcel);
   document.getElementById("batch-file").addEventListener("change", handleBatchFileSelect);
+  document.getElementById("batch-file-sheet")?.addEventListener("change", (ev) => {
+    if (state.batchFile) inspectBatchFile(state.batchFile, ev.target.value);
+  });
   document.getElementById("btn-batch-file-run").addEventListener("click", runBatchFromFile);
 
   // Comparar

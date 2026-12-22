@@ -122,11 +122,34 @@ def _detect_delimiter(text: str) -> str:
     return ","
 
 
-def _read_table_bytes(file_bytes: bytes, filename: str) -> pd.DataFrame:
+def _list_excel_sheets(file_bytes: bytes, filename: str) -> List[str]:
+    name_low = filename.lower()
+    if not (name_low.endswith(".xlsx") or name_low.endswith(".xls")):
+        return []
+    with pd.ExcelFile(io.BytesIO(file_bytes)) as xf:
+        return [str(s) for s in xf.sheet_names]
+
+
+def _read_table_bytes(
+    file_bytes: bytes,
+    filename: str,
+    sheet_name: Optional[str] = None,
+) -> pd.DataFrame:
     name_low = filename.lower()
     bio = io.BytesIO(file_bytes)
     if name_low.endswith(".xlsx") or name_low.endswith(".xls"):
-        return pd.read_excel(bio)
+        with pd.ExcelFile(bio) as xf:
+            sheets = [str(s) for s in xf.sheet_names]
+            if not sheets:
+                raise ValueError("O arquivo Excel não contém nenhuma aba legível.")
+            if sheet_name is not None and str(sheet_name).strip():
+                wanted = str(sheet_name).strip()
+                if wanted not in sheets:
+                    raise ValueError(
+                        f"Aba '{wanted}' não encontrada no Excel. Abas disponíveis: {', '.join(sheets)}"
+                    )
+                return pd.read_excel(xf, sheet_name=wanted)
+            return pd.read_excel(xf, sheet_name=sheets[0])
     text = _decode_text_bytes(file_bytes)
     sep = _detect_delimiter(text)
     return pd.read_csv(io.StringIO(text), sep=sep, dtype=str)
@@ -175,6 +198,7 @@ def _guess_columns(columns: List[str]) -> Dict[str, Any]:
 
     id_col = _find([
         r"^proteina$",
+        r"^protein$",
         r"^majority protein ids?$",
         r"^protein\.?group$",
         r"^accession$",
@@ -235,13 +259,53 @@ def _guess_columns(columns: List[str]) -> Dict[str, Any]:
     }
 
 
-def inspect_uploaded_file(file_bytes: bytes, filename: str) -> Dict[str, Any]:
-    """Lê cabeçalho, prévia e sugere mapeamento automático com alerta de p-valor nominal."""
-    df = _read_table_bytes(file_bytes, filename)
-    cols = [str(c) for c in df.columns]
+def inspect_uploaded_file(
+    file_bytes: bytes,
+    filename: str,
+    sheet_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Lê cabeçalho, lista abas (em Excel), prévia e sugere mapeamento automático com alerta de p-valor nominal."""
+    sheets = _list_excel_sheets(file_bytes, filename)
+    selected_sheet: Optional[str] = None
+    auto_picked_sheet = False
+
+    if sheets:
+        if sheet_name is not None and str(sheet_name).strip():
+            selected_sheet = str(sheet_name).strip()
+            df = _read_table_bytes(file_bytes, filename, sheet_name=selected_sheet)
+            cols = [str(c) for c in df.columns]
+            sug = _guess_columns(cols)
+        else:
+            selected_sheet = sheets[0]
+            df = _read_table_bytes(file_bytes, filename, sheet_name=selected_sheet)
+            cols = [str(c) for c in df.columns]
+            sug = _guess_columns(cols)
+            # Se a 1ª aba parecer capa/resumo (sem coluna de ID nem logFC) e houver outra aba de dados, pré-seleciona
+            if len(sheets) > 1 and not sug["id_col"] and not sug["logfc_col"]:
+                for cand_sheet in sheets[1:]:
+                    cand_df = _read_table_bytes(file_bytes, filename, sheet_name=cand_sheet)
+                    cand_cols = [str(c) for c in cand_df.columns]
+                    cand_sug = _guess_columns(cand_cols)
+                    if cand_sug["id_col"] or cand_sug["logfc_col"]:
+                        selected_sheet = cand_sheet
+                        df = cand_df
+                        cols = cand_cols
+                        sug = cand_sug
+                        auto_picked_sheet = True
+                        break
+    else:
+        df = _read_table_bytes(file_bytes, filename)
+        cols = [str(c) for c in df.columns]
+        sug = _guess_columns(cols)
+
     preview = df.head(5).fillna("").astype(str).to_dict(orient="records")
-    sug = _guess_columns(cols)
     warnings: List[str] = []
+    if len(sheets) > 1:
+        if auto_picked_sheet:
+            warnings.append(
+                f"Este Excel possui {len(sheets)} abas ({', '.join(sheets)}). "
+                f"A aba '{selected_sheet}' foi pré-selecionada por conter colunas de dados — você pode trocar no seletor acima."
+            )
     if sug["adjp_is_unadjusted_warning"]:
         warnings.append(
             f"A coluna sugerida '{sug['adjp_col']}' parece ser p-valor nominal (não ajustado para múltiplos testes, "
@@ -249,6 +313,8 @@ def inspect_uploaded_file(file_bytes: bytes, filename: str) -> Dict[str, Any]:
         )
     return {
         "filename": filename,
+        "sheets": sheets,
+        "selected_sheet": selected_sheet,
         "n_rows": int(len(df)),
         "columns": cols,
         "suggested_mapping": sug,
@@ -394,13 +460,16 @@ def ingest_experiment_file(
     filter_contaminants: bool = True,
     confounds_note: str = "",
     species_id: str = "Pb18",
+    sheet_name: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Ingere contraste ou camada exclusivamente em ``projetos.sqlite`` sem tocar no dicionário RO."""
-    df = _read_table_bytes(file_bytes, filename)
+    clean_sheet = str(sheet_name).strip() if sheet_name else None
+    df = _read_table_bytes(file_bytes, filename, sheet_name=clean_sheet)
     if id_col not in df.columns:
         raise ValueError(f"Coluna de ID '{id_col}' não encontrada no arquivo.")
 
     sha = hashlib.sha256(file_bytes).hexdigest()
+    source_label = f"{filename} [aba: {clean_sheet}]" if clean_sheet else filename
     c_test = condition_test.strip()
     c_ctrl = condition_control.strip()
     contrast_label = f"{c_test} vs {c_ctrl}" if (c_test and c_ctrl) else (exp_name.strip() or filename)
@@ -643,7 +712,7 @@ def ingest_experiment_file(
                         "",
                         resolved_p_type,
                         confounds_note,
-                        filename,
+                        source_label,
                         sha,
                         now_iso,
                     ),
@@ -712,6 +781,7 @@ def ingest_experiment_file(
         "avoided_exp_id_collision": avoided_collision,
         "replaced_previous_layer_rows": replaced_previous_layer_rows,
         "source_sha256": sha,
+        "sheet_name": clean_sheet or "",
         "n_input_rows": int(len(df)),
         "n_filtered_contaminants": filtered_contaminants,
         "n_rows_mapped": rows_mapped_total,

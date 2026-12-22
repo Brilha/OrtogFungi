@@ -775,3 +775,100 @@ def test_delete_all_experiments_for_species(isolated_env):
     assert r_del.status_code == 200, r_del.text
     assert r_del.json()["deleted_experiments"] == 2
     assert client.get("/api/overview").json()["experiments"] == []
+
+
+def test_excel_multi_sheet_inspect_import_and_batch_annotate(isolated_env):
+    """Planilhas Excel (.xlsx) com várias abas: detecta abas, pré-seleciona aba de dados, importa abas distintas e anota em lote."""
+    client = isolated_env["client"]
+
+    wb = openpyxl.Workbook()
+    ws0 = wb.active
+    ws0.title = "Resumo"
+    ws0.append(["Nota", "Valor"])
+    ws0.append(["Experimento", "Teste multi-aba"])
+
+    ws1 = wb.create_sheet("Limma_pH")
+    ws1.append(["Protein", "logFC", "adj.P.Val"])
+    ws1.append(["C1G5X0", 1.8, 0.001])
+
+    ws2 = wb.create_sheet("Limpa_pH")
+    ws2.append(["Accession", "log2FC", "FDR"])
+    ws2.append(["C1GBE9", -2.3, 0.002])
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    xlsx_bytes = buf.getvalue()
+
+    # 1) Inspecao sem sheet_name lista as 3 abas e pula 'Resumo' automaticamente para 'Limma_pH'
+    r_insp = client.post(
+        "/api/batch/upload_inspect",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+    )
+    assert r_insp.status_code == 200, r_insp.text
+    insp = r_insp.json()
+    assert insp["sheets"] == ["Resumo", "Limma_pH", "Limpa_pH"]
+    assert insp["selected_sheet"] == "Limma_pH"
+    assert insp["suggested_mapping"]["id_col"] == "Protein"
+
+    # 2) Inspecao explicita da 3ª aba ('Limpa_pH')
+    r_insp2 = client.post(
+        "/api/batch/upload_inspect",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={"sheet_name": "Limpa_pH"},
+    )
+    assert r_insp2.status_code == 200, r_insp2.text
+    insp2 = r_insp2.json()
+    assert insp2["selected_sheet"] == "Limpa_pH"
+    assert insp2["suggested_mapping"]["id_col"] == "Accession"
+    assert insp2["suggested_mapping"]["logfc_col"] == "log2FC"
+
+    # 3) Importar aba Limma_pH (camada limma) e depois anexar aba Limpa_pH (camada limpa) ao mesmo contraste
+    r_up1 = client.post(
+        "/api/experiments/upload",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={
+            "exp_name": "pH MultiAba",
+            "project_name": "Teste MultiAba",
+            "assay_type": "proteomics_dia",
+            "layer_name": "limma",
+            "id_col": "Protein",
+            "logfc_col": "logFC",
+            "adjp_col": "adj.P.Val",
+            "sheet_name": "Limma_pH",
+        },
+    )
+    assert r_up1.status_code == 200, r_up1.text
+    exp_id = r_up1.json()["exp_id"]
+    assert r_up1.json()["sheet_name"] == "Limma_pH"
+
+    r_up2 = client.post(
+        "/api/experiments/upload",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={
+            "exp_name": "pH MultiAba",
+            "project_name": "Teste MultiAba",
+            "target_exp_id": exp_id,
+            "assay_type": "proteomics_dia",
+            "layer_name": "limpa",
+            "id_col": "Accession",
+            "logfc_col": "log2FC",
+            "adjp_col": "FDR",
+            "sheet_name": "Limpa_pH",
+        },
+    )
+    assert r_up2.status_code == 200, r_up2.text
+    assert r_up2.json()["sheet_name"] == "Limpa_pH"
+
+    det_limpa = client.get("/api/protein/C1GBE9").json()
+    limpa_vals = [e for e in det_limpa["experiments"] if e["layer"] == "limpa"]
+    assert len(limpa_vals) == 1 and abs(limpa_vals[0]["logfc"] - (-2.3)) < 1e-6
+
+    # 4) Anotacao em lote direto da 3ª aba ('Limpa_pH')
+    r_batch = client.post(
+        "/api/batch/annotate_file",
+        files={"file": ("multi.xlsx", xlsx_bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")},
+        data={"id_col": "Accession", "sheet_name": "Limpa_pH"},
+    )
+    assert r_batch.status_code == 200, r_batch.text
+    rows = r_batch.json()["rows"]
+    assert len(rows) == 1 and rows[0]["accession"] == "C1GBE9"

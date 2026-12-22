@@ -113,6 +113,12 @@
           <input type="file" id="proj-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
 
           <div id="proj-mapping-box" class="hidden mapping-box">
+            <div id="proj-sheet-wrap" class="hidden" style="margin-bottom:8px;">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;">
+                Aba do Excel (este arquivo possui várias abas — selecione qual importar):
+                <select id="proj-sheet-select"></select>
+              </label>
+            </div>
             <p id="proj-file-summary" class="muted"></p>
             <div id="proj-inspect-warnings" class="hidden"></div>
             <div class="table-wrap" style="max-height:145px;margin-bottom:10px;">
@@ -240,6 +246,12 @@
           <p class="muted">Todas as colunas originais são preservadas ao lado das colunas dos 4 Níveis de Confiança.</p>
           <input type="file" id="batch-file" accept=".tsv,.csv,.txt,.xlsx,.xls" />
           <div id="batch-file-box" class="hidden mapping-box">
+            <div id="batch-file-sheet-wrap" class="hidden" style="margin-bottom:8px;">
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;">
+                Aba do Excel (selecione qual planilha anotar):
+                <select id="batch-file-sheet"></select>
+              </label>
+            </div>
             <p id="batch-file-summary" class="muted"></p>
             <label style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;">
               Qual coluna contém os IDs (UniProt, Locus/ORF ou nome de gene)?
@@ -522,6 +534,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=1.0.0"></script>
+  <script src="/static/app.js?v=1.0.1"></script>
 </body>
 </html>

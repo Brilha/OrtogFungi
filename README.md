@@ -159,7 +159,7 @@ Presente em todas as abas:
 ### Aba 2 — Projetos & Importar
 Permite importar **seus próprios resultados de proteômica ou transcriptômica** para `projetos/projetos.sqlite` e vinculá-los ao dicionário da espécie ativa.
 
-- **Formatos aceitos:** `.tsv`, `.csv` (padrão com vírgula **ou** CSV brasileiro com `;` e vírgula decimal `,`), `.txt` e `.xlsx`.
+- **Formatos aceitos:** `.tsv`, `.csv` (padrão com vírgula **ou** CSV brasileiro com `;` e vírgula decimal `,`), `.txt` e `.xlsx` (**incluindo arquivos Excel com várias abas**: um seletor de abas aparece automaticamente para escolher qual planilha importar ou anotar, pulando abas de capa/resumo quando detectadas).
 - **Perfis suportados:** proteômica DIA/DDA (limma, limpa, Spectronaut, DIA-NN, MaxQuant, Perseus) e RNA-seq (DESeq2, edgeR, limma-voom). O aplicativo inspeciona o cabeçalho e sugere automaticamente as colunas de ID, `log2FC`, significância (`adj.P.Val`/`padj`/`q-value`/`-Log p-value`), status e precursores.
 - **Como organizar projetos, contrastes e camadas:**
   - **Criar novo Contraste:** informe *Nome do projeto*, *Nome do contraste* (ex.: `Estresse Osmótico 2h`), *Condição teste* (`log2FC > 0`), *Condição controle* (`log2FC < 0`) e o nome da *Camada* (ex.: `limma`, `deseq2`, `perseus`). Esses rótulos aparecem automaticamente nos títulos dos gráficos!
