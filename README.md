@@ -15,7 +15,7 @@ Aplicativo local, portátil, reprodutível e auditável para **anotação funcio
    - [Aba 2 — Projetos & Importar](#aba-2--projetos--importar)
    - [Aba 3 — Anotar Lista & Excel (Uso Pontual)](#aba-3--anotar-lista--excel-uso-pontual)
    - [Aba 4 — Comparar (Matriz, Scatterplot e Inversões)](#aba-4--comparar-matriz-scatterplot-e-inversões)
-   - [Aba 5 — Guia de Conceitos](#aba-5--guia-de-conceitos)
+   - [Aba 5 — Guia & Glossário](#aba-5--guia--glossário)
    - [Aba 6 — Sobre & Atualizações](#aba-6--sobre--atualizações)
 6. [Uso via Linha de Comando (CLI) e Testes Automatizados](#6-uso-via-linha-de-comando-cli-e-testes-automatizados)
 7. [Publicação no GitHub e Manutenção](#7-publicação-no-github-e-manutenção)
@@ -125,7 +125,7 @@ dicionario_ortologia/
    - Fornece pistas exploratórias de `Preferred_name`, categoria COG, descrição e PFAMs.
    - **Governança de GO:** os termos GO do eggNOG são **bloqueados da camada primária** (`import_go = false`) porque o controle positivo no Pb18 apresentou precisão `0,525 < 0,60`.
 4. **Nível 4 — Descoberta (InterPro HMM + InterPro-N Deep Learning + 3D):**
-   - Para proteínas *Uncharacterized* ou `sem hit`, o botão **Consultar InterPro / InterPro-N ao vivo** consulta a API oficial do EMBL-EBI sob demanda e grava o cache no seu `projetos/projetos.sqlite` (sem alterar o dicionário RO).
+   - Para proteínas *Uncharacterized* ou `sem hit`, o botão **Investigar ao vivo (InterPro HMM + InterPro-N DL)** consulta a API oficial do EMBL-EBI sob demanda e grava o cache no seu `projetos/projetos.sqlite` (sem alterar o dicionário RO).
    - Predições de deep learning (**InterPro-N**) são sinalizadas visualmente como *hipótese computacional a validar*, acompanhadas de links diretos para **UniProt**, **InterPro** (`reviewed`/`unreviewed`), **AlphaFold DB 3D** e **Foldseek 3D** (busca estrutural quando a sequência já divergiu demais).
 
 ---
@@ -135,7 +135,7 @@ dicionario_ortologia/
 ### Barra Global Superior (Contexto Ativo)
 Presente em todas as abas:
 - **Espécie / Banco:** alterna instantaneamente entre Pb18, *S. brasiliensis* 5110, *C. albicans* SC5314 ou qualquer banco extra adicionado em `data/`.
-- **Contraste ativo** e **Camada estatística:** escolhe qual experimento/camada de `projetos.sqlite` será sobreposto na busca e no Cartão da Proteína (ou selecione **Sem contraste** para navegar apenas no dicionário biológico).
+- **Contraste ativo** e **Camada estatística:** escolhe qual experimento/camada de `projetos.sqlite` será sobreposto na busca e no Cartão da Proteína (ou selecione **Somente Dicionário (sem experimento)** para navegar apenas no dicionário biológico).
 
 ---
 
@@ -146,7 +146,7 @@ Presente em todas as abas:
   - *Somente Uncharacterized* (prioriza proteínas sem função no Nível 1);
   - *Membrana (TM ≥ 1)* (proteínas com ≥ 1 hélice transmembrana);
   - *Somente significativas* (no contraste/camada ativos);
-  - *Sem hit em S. cerevisiae* (proteínas divergentes/específicas de fungos filamentosos ou patógenos).
+  - *Sem hit em leveduras-modelo (Sc / Ca)* (sem hit em *S. cerevisiae* **e** em *C. albicans*: proteínas divergentes/específicas de fungos filamentosos ou patógenos).
 - **Cartão de 4 Níveis (painel direito):** ao clicar em qualquer proteína da lista, exibe os 4 níveis completos, todos os contrastes experimentais onde ela foi detectada e **alertas automáticos de rigor bioquímico**:
   - *Proteína integral de membrana (TM ≥ 1):* alerta sobre possível viés de extração diferencial em proteômica de lisado total;
   - *Relação não-1:1 / parálogo próximo:* alerta para checar a razão `2º/1º bitscore` antes de transferir função;
@@ -184,7 +184,7 @@ Ideal para **consultas rápidas** sem alterar os projetos salvos em `projetos.sq
   - Se um nome de gene de referência corresponder a ≥ 2 proteínas distintas (ex.: `ATRR` no Pb18), **todas as candidatas são devolvidas** com `modo_match = via_referencia_homonimo`, espécie, classe RBH e banner de alerta;
   - Se um termo não tiver match exato (ex.: `CYP51` no Pb18), permanece marcado como `nao_encontrado`, mas exibe sugestões da busca textual FTS5 com botão direto para **Explorar & Buscar**.
 - **Exportar Excel Auditado (`.xlsx`):** gera uma planilha formatada com **3 abas**:
-  1. `Metadados_Auditoria` (espécie, versão do app/banco, SHA-256 do dicionário, data, contexto);
+  1. `LEIA_PROVENIENCIA` (espécie, versão do app/banco, SHA-256 do dicionário, data, contexto);
   2. `Tabela_Completa` (colunas agrupadas por cor: `N1_`, `N2_`, `N3_`, `N4_` e `EXP_`, se você marcar a opção de anexar o contraste ativo);
   3. `Uncharacterized_Prioritarias` (recorte automático das proteínas *Uncharacterized* para triagem rápida).
   - O arquivo é baixado pelo navegador **e** salvo automaticamente em `saidas/tabelas/`.
@@ -216,11 +216,11 @@ Esta aba cruza **quaisquer dois pares `(Contraste, Camada)`** salvos em `projeto
   - *Somente compartilhadas* / *Somente inversões* / *Somente Uncharacterized* / *Membrana (TM ≥ 1)*;
   - Corte mínimo de **`|logFC|`** (`0`, `0,58` ≈ 1,5×, `1,00` = 2×, `1,50` ≈ 2,8× — aplicado ao maior `|logFC|` entre A e B).
 - **Inspeção imediata:** clique em qualquer linha da tabela (ou ponto) para abrir o **Cartão de 4 Níveis** em um modal sem sair da aba Comparar.
-- **Rótulos & Exportação para artigo:** escolha quais pontos rotular no gráfico (*Inversões*, *Top 8*, *Personalizado* por lista de IDs ou *Nenhum*) e clique em **Exportar SVG (vetorial)** ou **Exportar PNG (300 DPI)**. As figuras são baixadas no navegador **e** salvas automaticamente em `saidas/figuras/`.
+- **Rótulos & Exportação para artigo:** escolha quais pontos rotular no gráfico (*Inversões*, *Top 8*, *Personalizado* por lista de IDs ou *Nenhum*) e clique em **Salvar SVG (vetorial)** ou **Salvar PNG (300 DPI)**. As figuras são baixadas no navegador **e** salvas automaticamente em `saidas/figuras/`.
 
 ---
 
-### Aba 5 — Guia de Conceitos
+### Aba 5 — Guia & Glossário
 Resumo visual sempre acessível dentro do próprio aplicativo sobre homólogos, ortólogos, parálogos, homônimos, classes RBH e Escada de Confiança.
 
 ---
@@ -281,7 +281,7 @@ Ao publicar resultados obtidos com o **Dicionário de Ortologia Fúngica**, cite
 |---|---|---|
 | **Nível 1 — UniProtKB** | The UniProt Consortium. *UniProt: the Universal Protein Knowledgebase in 2025*. *Nucleic Acids Research* (2025). DOI: [10.1093/nar/gkae1010](https://doi.org/10.1093/nar/gkae1010) | CC BY 4.0 |
 | **Nível 2 — DIAMOND** (`--ultra-sensitive`) | Buchfink B, Reuter K, Drost HG. *Sensitive protein alignments at tree-of-life scale using DIAMOND*. *Nature Methods* **18**, 366–368 (2021). DOI: [10.1038/s41592-021-01101-x](https://doi.org/10.1038/s41592-021-01101-x) | GPL-3.0 |
-| **Nível 3 — eggNOG-mapper v2 & eggNOG 5.0** *(quando carregado, ex. Pb18)* | Cantalapiedra CP et al. *eggNOG-mapper v2*. *Mol. Biol. Evol.* **38**(12), 5825–5829 (2021). DOI: [10.1093/molbev/msab293](https://doi.org/10.1093/molbev/msab293); Huerta-Cepas J et al. *eggNOG 5.0*. *NAR* **47**(D1), D309–D314 (2019). DOI: [10.1093/nar/gky1085](https://doi.org/10.1093/nar/gky1085) | AGPL-3.0 (software) / CC BY 4.0 (banco eggNOG v5) |
+| **Nível 3 — eggNOG-mapper v2 & eggNOG 5.0** *(quando carregado, ex. Pb18)* | Cantalapiedra CP et al. *eggNOG-mapper v2*. *Mol. Biol. Evol.* **38**(12), 5825–5829 (2021). DOI: [10.1093/molbev/msab293](https://doi.org/10.1093/molbev/msab293); Huerta-Cepas J et al. *eggNOG 5.0*. *NAR* **47**(D1), D309–D314 (2019). DOI: [10.1093/nar/gky1085](https://doi.org/10.1093/nar/gky1085) | AGPL-3.0 (software); banco eggNOG v5: ver termos do EMBL |
 | **Nível 4 — InterPro & InterPro-N** | Blum M et al. *InterPro: the protein sequence classification resource in 2025*. *Nucleic Acids Research* **53**(D1), D444–D456 (2025). DOI: [10.1093/nar/gkae1082](https://doi.org/10.1093/nar/gkae1082) | Termos EMBL-EBI |
 | **Nível 4 — AlphaFold2 & AlphaFold DB** *(links 3D)* | Jumper J et al. *Nature* **596**, 583–589 (2021). DOI: [10.1038/s41586-021-03819-2](https://doi.org/10.1038/s41586-021-03819-2); Varadi M et al. *NAR* **52**(D1), D368–D375 (2024). DOI: [10.1093/nar/gkad1011](https://doi.org/10.1093/nar/gkad1011) | CC BY 4.0 |
 | **Nível 4 — Foldseek** *(links 3D)* | van Kempen M et al. *Fast and accurate protein structure search with Foldseek*. *Nature Biotechnology* **42**, 243–246 (2024). DOI: [10.1038/s41587-023-01773-0](https://doi.org/10.1038/s41587-023-01773-0) | GPL-3.0 |

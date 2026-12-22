@@ -42,8 +42,8 @@ biológicas e ferramentas externas utilizadas na construção ou consulta do sis
      distribuído na Release (pb18_dicionario_v1.0.sqlite) inclui 7.509 anotações
      putativas derivadas geradas com eggNOG-mapper 2.1.13 contra o banco
      eggNOG 5.0.2 (com --excluded_taxa 38946 e termos GO bloqueados da camada
-     primária). Os dados do banco eggNOG v5 são distribuídos pelo EMBL sob
-     CC BY 4.0.
+     primária). Os dados do eggNOG v5 são disponibilizados publicamente pelo
+     EMBL; consulte os termos de uso em http://eggnog5.embl.de.
    - Referências: Cantalapiedra et al., Mol. Biol. Evol. 38(12):5825–5829 (2021),
      DOI: 10.1093/molbev/msab293; Huerta-Cepas et al., Nucleic Acids Research
      47(D1):D309–D314 (2019), DOI: 10.1093/nar/gky1085.
